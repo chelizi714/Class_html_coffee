@@ -1,0 +1,3068 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>手冲没那么玄 · 咖啡文化与手冲入门</title>
+<meta name="description" content="写给大学生的手冲入门：3 分钟读懂精品咖啡，10 分钟照着手冲一壶。文化速览、分步教程、风味地图与咖啡手账。" />
+<meta name="theme-color" content="#FBF7F0" />
+<style>
+/* ============================================================
+   0. 设计变量：色板 / 动效时长 / 缓动
+   ============================================================ */
+:root{
+  --paper:#FBF7F0;
+  --paper-2:#F6EEE2;
+  --latte:#EFE1CF;
+  --milk:#E6D5BF;
+  --crema:#D9B58C;
+  --caramel:#BE8A5C;
+  --caramel-2:#A9713F;
+  --espresso:#3B2A20;
+  --ink:#2B1E16;
+  --ink-2:#6E5A4A;
+  --ink-3:#9A8574;
+  --line:rgba(59,42,32,.12);
+  --line-2:rgba(59,42,32,.2);
+
+  --shadow-sm:0 2px 10px rgba(59,42,32,.06);
+  --shadow-md:0 18px 44px -26px rgba(59,42,32,.42);
+  --shadow-lg:0 44px 90px -46px rgba(59,42,32,.5);
+
+  --dur-fast:200ms;
+  --dur:300ms;
+  --dur-mid:420ms;
+  --dur-slow:620ms;
+  --ease-out:cubic-bezier(.22,.61,.36,1);
+  --ease-soft:cubic-bezier(.4,0,.2,1);
+
+  --radius-sm:12px;
+  --radius:18px;
+  --radius-lg:26px;
+  --maxw:1140px;
+
+  --sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","Source Han Serif CN","SimSun",serif;
+}
+
+/* ============================================================
+   1. 基础
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.78;
+  letter-spacing:.01em;
+  color:var(--ink);
+  background:var(--paper);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+h1,h2,h3,h4{margin:0;font-family:var(--serif);font-weight:500;line-height:1.28;letter-spacing:.015em}
+::selection{background:rgba(190,138,92,.28);color:var(--espresso)}
+:focus-visible{outline:2px solid var(--caramel-2);outline-offset:3px;border-radius:6px}
+[hidden]{display:none !important}
+
+.wrap{width:min(var(--maxw),calc(100% - 56px));margin-inline:auto}
+.eyebrow{
+  font-family:var(--sans);
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+}
+.muted{color:var(--ink-2)}
+.serif{font-family:var(--serif)}
+
+/* 纸纹 */
+.grain{
+  position:fixed;inset:-10%;
+  z-index:9;
+  pointer-events:none;
+  opacity:.5;
+  mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.17'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+}
+
+/* 顶部滚动进度 */
+.progress-rail{
+  position:fixed;top:0;left:0;right:0;height:2px;z-index:60;
+  background:transparent;pointer-events:none;
+}
+.progress-rail span{
+  display:block;height:100%;width:0;
+  background:linear-gradient(90deg,var(--crema),var(--caramel-2));
+  box-shadow:0 0 12px rgba(169,113,63,.5);
+  transition:width 90ms linear;
+}
+
+/* ============================================================
+   2. 顶栏
+   ============================================================ */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  background:rgba(251,247,240,.66);
+  backdrop-filter:blur(16px) saturate(1.35);
+  -webkit-backdrop-filter:blur(16px) saturate(1.35);
+  border-bottom:1px solid transparent;
+  transition:background var(--dur) var(--ease-soft),border-color var(--dur) var(--ease-soft),box-shadow var(--dur) var(--ease-soft);
+}
+.topbar.is-stuck{
+  background:rgba(251,247,240,.9);
+  border-bottom-color:var(--line);
+  box-shadow:0 12px 34px -30px rgba(59,42,32,.7);
+}
+.topbar__inner{
+  height:74px;display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.brand{display:flex;align-items:center;gap:12px;flex:none}
+.brand__mark{width:36px;height:36px;color:var(--caramel-2);flex:none}
+.brand__mark .ring{fill:none;stroke:currentColor;stroke-width:1.2;opacity:.55}
+.brand__mark .bean{fill:currentColor;opacity:.9}
+.brand__text{display:flex;flex-direction:column;line-height:1}
+.brand__name{font-family:var(--serif);font-size:17px;letter-spacing:.1em}
+.brand__sub{font-size:9px;letter-spacing:.28em;color:var(--ink-3);margin-top:6px;text-transform:uppercase}
+
+.nav{display:flex;align-items:center;gap:2px}
+.nav a{
+  position:relative;padding:9px 15px;font-size:14px;color:var(--ink-2);
+  border-radius:999px;
+  transition:color var(--dur-fast) var(--ease-out),background var(--dur-fast) var(--ease-out);
+}
+.nav a::after{
+  content:"";position:absolute;left:15px;right:15px;bottom:4px;height:1px;
+  background:var(--caramel-2);transform:scaleX(0);transform-origin:left;
+  transition:transform var(--dur) var(--ease-out);
+}
+.nav a:hover{color:var(--ink)}
+.nav a:hover::after{transform:scaleX(1)}
+.nav a.is-active{color:var(--espresso);font-weight:600}
+.nav a.is-active::after{transform:scaleX(1)}
+
+.topbar__meta{display:flex;align-items:center;gap:10px;flex:none}
+.meta-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 13px;border:1px solid var(--line-2);border-radius:999px;
+  font-size:12px;color:var(--ink-2);white-space:nowrap;
+  transition:border-color var(--dur-fast),color var(--dur-fast),background var(--dur-fast);
+}
+.meta-pill:hover{border-color:var(--caramel);color:var(--caramel-2);background:rgba(190,138,92,.06)}
+.meta-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--caramel);box-shadow:0 0 0 3px rgba(190,138,92,.18)}
+
+/* ============================================================
+   3. 首屏
+   ============================================================ */
+.hero{
+  position:relative;
+  padding:clamp(120px,15vh,164px) 0 clamp(64px,9vh,104px);
+  overflow:hidden;
+  isolation:isolate;
+}
+.hero::before{
+  content:"";position:absolute;inset:-20% -10% auto -20%;height:120%;
+  background:
+    radial-gradient(46% 46% at 76% 34%,rgba(217,181,140,.42),transparent 70%),
+    radial-gradient(40% 42% at 12% 18%,rgba(239,225,207,.85),transparent 72%),
+    radial-gradient(34% 38% at 52% 92%,rgba(190,138,92,.14),transparent 72%);
+  filter:blur(6px);
+  z-index:-1;
+}
+.hero__grid{
+  display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,4.4vw,64px);align-items:center;
+}
+.hero__eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.hero__eyebrow .rule{width:44px;height:1px;background:var(--line-2)}
+h1.hero__title{
+  font-size:clamp(30px,4vw,56px);
+  font-weight:500;
+  line-height:1.26;
+  letter-spacing:.012em;
+  color:var(--espresso);
+}
+.hero__title .line{display:block}
+.hero__title .swoosh{
+  position:relative;
+  display:inline-block;
+  isolation:isolate;
+}
+.hero__title .swoosh::before{
+  content:"";
+  position:absolute;left:-.03em;right:-.03em;bottom:-.05em;height:.24em;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none'%3E%3Cpath d='M4 26C62 10 152 8 296 20' fill='none' stroke='%23C08A5E' stroke-width='10' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E") no-repeat left center/100% 100%;
+  z-index:-1;
+  transform:scaleX(0);transform-origin:left center;
+  animation:swooshGrow 820ms var(--ease-out) 720ms forwards;
+}
+@keyframes swooshGrow{to{transform:scaleX(1)}}
+
+.hero__lead{
+  margin-top:26px;max-width:33em;font-size:16.5px;line-height:1.95;color:var(--ink-2);
+}
+.hero__lead strong{color:var(--espresso);font-weight:600}
+.hero__lead .quote{color:var(--ink-2);font-family:var(--serif);font-size:17px;letter-spacing:.02em}
+.hero__cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
+
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 24px;border-radius:999px;
+  font-size:14.5px;font-weight:600;letter-spacing:.02em;
+  transition:transform var(--dur-fast) var(--ease-out),box-shadow var(--dur) var(--ease-out),background var(--dur) var(--ease-out),color var(--dur) var(--ease-out),border-color var(--dur) var(--ease-out);
+  will-change:transform;
+}
+.btn svg{transition:transform var(--dur) var(--ease-out)}
+.btn--solid{background:var(--espresso);color:#FAF3E9;box-shadow:0 16px 30px -18px rgba(59,42,32,.75)}
+.btn--solid:hover{background:#4A3527;transform:translateY(-2px);box-shadow:0 22px 38px -20px rgba(59,42,32,.7)}
+.btn--solid:hover svg{transform:translateX(4px)}
+.btn--ghost{border:1px solid var(--line-2);color:var(--ink);background:rgba(255,255,255,.42)}
+.btn--ghost:hover{border-color:var(--caramel);color:var(--caramel-2);transform:translateY(-2px);background:rgba(255,255,255,.75)}
+.btn:active{transform:translateY(0) scale(.99)}
+
+.hero__stats{
+  display:flex;flex-wrap:wrap;gap:clamp(20px,4vw,44px);
+  margin-top:clamp(36px,5vh,56px);padding-top:26px;border-top:1px solid var(--line);
+}
+.hero__stat{display:flex;flex-direction:column;gap:4px}
+.hero__stat b{
+  font-family:var(--serif);font-size:clamp(19px,2vw,23px);font-weight:500;color:var(--espresso);
+  letter-spacing:.01em;line-height:1.2;
+}
+.hero__stat span{font-size:11.5px;letter-spacing:.08em;color:var(--ink-3)}
+
+/* 首屏插画 */
+.hero__art{position:relative;display:grid;place-items:center}
+.cup-scene{width:min(500px,100%);height:auto;overflow:visible}
+.ring-label{
+  font-family:var(--sans);font-size:9.5px;fill:var(--ink-3);
+  letter-spacing:.3em;opacity:.9;
+}
+.steam path{
+  fill:none;stroke:var(--ink-3);stroke-width:1.6;stroke-linecap:round;opacity:.5;
+  stroke-dasharray:14 200;
+  animation:steam 5.4s var(--ease-soft) infinite;
+}
+.steam path:nth-child(2){animation-delay:.9s}
+.steam path:nth-child(3){animation-delay:1.8s}
+@keyframes steam{
+  0%{stroke-dashoffset:214;opacity:0;transform:translateY(6px)}
+  22%{opacity:.55}
+  70%{opacity:.35}
+  100%{stroke-dashoffset:-40;opacity:0;transform:translateY(-14px)}
+}
+.float-bean{animation:floatY 7s var(--ease-soft) infinite}
+.float-bean:nth-child(2){animation-delay:-2.4s}
+.float-bean:nth-child(3){animation-delay:-4.6s}
+@keyframes floatY{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  50%{transform:translateY(-12px) rotate(-6deg)}
+}
+.hero__art-note{
+  position:absolute;right:clamp(0px,2vw,18px);bottom:8%;
+  display:flex;align-items:center;gap:9px;
+  padding:9px 15px;border-radius:999px;
+  background:rgba(255,253,249,.86);border:1px solid var(--line);
+  font-size:11.5px;letter-spacing:.06em;color:var(--ink-2);
+  box-shadow:var(--shadow-sm);
+  backdrop-filter:blur(6px);
+}
+.hero__art-note i{width:6px;height:6px;border-radius:50%;background:#8BA06E;display:block}
+
+/* 首屏入场 */
+[data-enter]{opacity:0;transform:translateY(16px)}
+[data-enter].is-in{
+  opacity:1;transform:none;
+  transition:opacity var(--dur-slow) var(--ease-out),transform var(--dur-slow) var(--ease-out);
+}
+
+/* ============================================================
+   4. 走马灯分隔条
+   ============================================================ */
+.marquee{
+  position:relative;overflow:hidden;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(246,238,226,.7),rgba(246,238,226,.25));
+  padding:16px 0;
+}
+.marquee__track{
+  display:flex;width:max-content;
+  animation:marquee 46s linear infinite;
+}
+.marquee:hover .marquee__track{animation-play-state:paused}
+.marquee__group{display:flex;align-items:center;flex:none}
+.marquee__item{
+  display:inline-flex;align-items:center;gap:14px;padding:0 26px;
+  font-family:var(--serif);font-size:13px;letter-spacing:.16em;color:var(--ink-2);
+  white-space:nowrap;
+}
+.marquee__item::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--crema)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* ============================================================
+   5. 章节通用
+   ============================================================ */
+.section{position:relative;padding:clamp(72px,10vh,118px) 0}
+.section--tint{
+  background:
+    linear-gradient(180deg,rgba(246,238,226,.78) 0%,rgba(246,238,226,.32) 38%,rgba(251,247,240,0) 100%);
+  border-top:1px solid var(--line);
+}
+.section--tint::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(60% 50% at 88% 8%,rgba(217,181,140,.16),transparent 70%);
+}
+.section__head{
+  display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,3.2vw,44px);
+  align-items:start;margin-bottom:clamp(34px,5vh,58px);
+}
+.section__num{
+  font-family:var(--serif);font-size:13px;letter-spacing:.14em;color:var(--caramel-2);
+  padding-top:8px;position:relative;
+}
+.section__num::after{content:"";display:block;width:1px;height:34px;margin:12px auto 0;background:linear-gradient(var(--caramel),transparent)}
+.section__title{
+  font-size:clamp(26px,3.5vw,40px);color:var(--espresso);margin-top:12px;letter-spacing:.01em;
+}
+.section__desc{margin-top:16px;color:var(--ink-2);font-size:15.5px;line-height:1.95;max-width:54em}
+.section__desc em{font-style:normal;color:var(--espresso);font-weight:600}
+
+.reveal{opacity:0;transform:translateY(26px)}
+.reveal.is-in{
+  opacity:1;transform:none;
+  transition:opacity var(--dur-slow) var(--ease-out),transform var(--dur-slow) var(--ease-out);
+  transition-delay:var(--d,0ms);
+}
+
+/* ============================================================
+   6. 服务面板（通用卡片容器）
+   ============================================================ */
+.panel{
+  position:relative;
+  background:rgba(255,253,249,.72);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  padding:clamp(22px,2.7vw,32px);
+  box-shadow:var(--shadow-sm);
+  overflow:hidden;
+}
+.panel--flush{padding:0}
+.panel__head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.panel__title{font-family:var(--serif);font-size:17px;color:var(--espresso);display:flex;align-items:center;gap:10px}
+.panel__title::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--caramel);flex:none}
+.panel__hint{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em}
+
+/* ============================================================
+   7. 文化时间线
+   ============================================================ */
+.timeline{position:relative;max-width:860px}
+.timeline::before{
+  content:"";position:absolute;left:calc(clamp(84px,11vw,124px) + 0px);top:22px;bottom:26px;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(59,42,32,.22) 8%,rgba(59,42,32,.22) 88%,transparent);
+}
+.tl{
+  position:relative;
+  display:grid;grid-template-columns:clamp(84px,11vw,124px) 1fr;
+  gap:clamp(18px,3vw,38px);
+  padding:11px 0;
+}
+.tl__year{
+  font-family:var(--serif);font-size:13.5px;letter-spacing:.06em;color:var(--ink-3);
+  text-align:right;padding:6px 18px 0 0;transition:color var(--dur) var(--ease-out);
+  white-space:nowrap;
+}
+.tl__dot{
+  position:absolute;top:17px;left:calc(clamp(84px,11vw,124px) - 4.5px);
+  width:9px;height:9px;border-radius:50%;
+  background:var(--paper);border:1px solid var(--line-2);
+  transition:background var(--dur-mid) var(--ease-out),border-color var(--dur-mid) var(--ease-out),box-shadow var(--dur-mid) var(--ease-out),transform var(--dur-mid) var(--ease-out);
+}
+.tl.is-lit .tl__dot{
+  background:var(--caramel);border-color:var(--caramel-2);
+  box-shadow:0 0 0 5px rgba(190,138,92,.14);
+  transform:scale(1.05);
+}
+.tl.is-lit .tl__year{color:var(--caramel-2)}
+.tl.is-open .tl__dot{background:var(--espresso);border-color:var(--espresso);box-shadow:0 0 0 5px rgba(59,42,32,.1)}
+
+.tl__head{
+  display:flex;align-items:baseline;gap:14px;width:100%;max-width:600px;text-align:left;
+  padding:0 0 3px;
+}
+.tl__title{
+  font-family:var(--serif);font-size:clamp(17px,1.65vw,20px);color:var(--espresso);
+  flex:1;line-height:1.5;transition:color var(--dur-fast);
+}
+.tl__head:hover .tl__title{color:var(--caramel-2)}
+.tl__title small{
+  display:inline-block;margin-left:10px;font-family:var(--sans);font-size:11px;
+  letter-spacing:.1em;color:var(--ink-3);vertical-align:2px;
+}
+.tl__plus{
+  position:relative;flex:none;width:24px;height:24px;border-radius:50%;
+  border:1px solid var(--line-2);color:var(--ink-2);
+  transition:transform var(--dur-mid) var(--ease-out),background var(--dur) var(--ease-out),border-color var(--dur) var(--ease-out),color var(--dur) var(--ease-out);
+  transform:translateY(2px);
+}
+.tl__plus::before,.tl__plus::after{
+  content:"";position:absolute;top:50%;left:50%;background:currentColor;border-radius:2px;
+  transform:translate(-50%,-50%);
+}
+.tl__plus::before{width:9px;height:1px}
+.tl__plus::after{width:1px;height:9px}
+.tl.is-open .tl__plus{transform:rotate(45deg) translateY(-2px);background:var(--espresso);border-color:var(--espresso);color:#FAF3E9}
+.tl__body{
+  max-height:0;overflow:hidden;opacity:0;
+  transition:max-height var(--dur-mid) var(--ease-out),opacity var(--dur) var(--ease-out);
+}
+.tl.is-open .tl__body{opacity:1;transition:max-height 460ms var(--ease-out),opacity 320ms var(--ease-out) 60ms}
+.tl__inner{
+  padding:12px 0 20px;max-width:46em;color:var(--ink-2);
+  font-size:14.3px;line-height:1.95;
+}
+.tl__inner p+p{margin-top:8px}
+.tl__tag{
+  display:inline-block;margin-top:14px;padding:3px 10px;border-radius:999px;
+  border:1px solid rgba(190,138,92,.36);color:var(--caramel-2);
+  font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+}
+
+/* ============================================================
+   8. 冷知识翻卡
+   ============================================================ */
+.flip-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  margin-top:clamp(30px,4vh,46px);
+}
+.flip{
+  position:relative;width:100%;min-height:268px;padding:0;border:0;background:none;
+  perspective:1400px;text-align:left;cursor:pointer;font:inherit;color:inherit;
+}
+.flip__inner{
+  position:absolute;inset:0;transform-style:preserve-3d;
+  transition:transform 680ms var(--ease-out);
+}
+.flip.is-open .flip__inner{transform:rotateY(180deg)}
+.flip__face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:var(--radius-lg);padding:24px 22px;
+  display:flex;flex-direction:column;
+  background:rgba(255,253,249,.86);border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);
+  transition:box-shadow var(--dur) var(--ease-out),border-color var(--dur) var(--ease-out);
+}
+.flip:hover .flip__face{box-shadow:var(--shadow-md);border-color:rgba(190,138,92,.4)}
+.flip__face--back{
+  transform:rotateY(180deg);
+  background:linear-gradient(155deg,#453224,#2E2018 70%);
+  border-color:rgba(255,255,255,.08);color:#F4E9DA;
+}
+.flip__tag{font-size:10px;letter-spacing:.2em;color:var(--ink-3)}
+.flip__face--back .flip__tag{color:rgba(244,233,218,.55)}
+.flip__q{
+  font-family:var(--serif);font-size:19px;line-height:1.6;color:var(--espresso);
+  margin-top:auto;padding-top:30px;
+}
+.flip__a{font-size:13.6px;line-height:1.9;color:rgba(244,233,218,.86);margin-top:16px}
+.flip__hint{
+  margin-top:16px;display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;letter-spacing:.08em;color:var(--ink-3);
+}
+.flip__hint svg{width:14px;height:14px;opacity:.7;transition:transform var(--dur) var(--ease-out)}
+.flip:hover .flip__hint svg{transform:translateX(3px)}
+.flip__num{
+  position:absolute;right:20px;top:16px;font-family:var(--serif);font-size:34px;
+  color:rgba(59,42,32,.07);line-height:1;pointer-events:none;
+}
+
+/* ============================================================
+   9. 手冲教程：分步播放器
+   ============================================================ */
+.brew-top{display:grid;grid-template-columns:1.02fr .98fr;gap:22px;align-items:stretch}
+.brew-bottom{display:grid;grid-template-columns:1.06fr .94fr;gap:22px;margin-top:22px;align-items:stretch}
+.brew-top>.panel,.brew-bottom>.panel,.flavor>.panel,.log-grid>.panel,.two-col>.panel{
+  display:flex;flex-direction:column;
+}
+.steps__foot{margin-top:auto}
+
+.steps__bar{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.progress{flex:1;height:3px;border-radius:99px;background:rgba(59,42,32,.1);overflow:hidden}
+.progress i{
+  display:block;height:100%;width:20%;border-radius:99px;
+  background:linear-gradient(90deg,var(--crema),var(--caramel-2));
+  transition:width 560ms var(--ease-out);
+}
+.steps__count{font-size:11.5px;letter-spacing:.1em;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.step-host{position:relative;min-height:252px;flex:1;display:flex;align-items:flex-start}
+.step-card{padding-top:4px}
+.step-card__num{
+  font-family:var(--serif);font-size:12.5px;letter-spacing:.2em;color:var(--caramel-2);
+}
+.step-card__title{
+  font-size:clamp(20px,2.2vw,25px);color:var(--espresso);margin-top:10px;line-height:1.4;
+}
+.step-card__text{margin-top:12px;font-size:14.3px;line-height:1.95;color:var(--ink-2)}
+.step-card__text b{color:var(--espresso);font-weight:600}
+.step-meta{
+  display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;
+  padding-top:18px;border-top:1px dashed var(--line-2);
+}
+.step-meta div{
+  display:flex;align-items:baseline;gap:7px;
+  padding:7px 12px;border-radius:10px;background:rgba(239,225,207,.55);
+}
+.step-meta dt{font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+.step-meta dd{margin:0;font-family:var(--serif);font-size:14.5px;color:var(--espresso)}
+.step-card__note{
+  margin-top:20px;padding:12px 15px;border-radius:12px;
+  background:rgba(239,225,207,.42);border:1px dashed rgba(190,138,92,.3);
+  font-size:12.8px;line-height:1.88;color:var(--ink-2);
+}
+.step-card__note b{
+  color:var(--caramel-2);font-weight:600;margin-right:6px;
+  font-size:10.5px;letter-spacing:.1em;
+}
+
+.step-card[data-state="enter"]{opacity:0;transform:translateX(26px)}
+.step-card[data-state="in"]{
+  opacity:1;transform:none;
+  transition:opacity 380ms var(--ease-out),transform 460ms var(--ease-out);
+}
+.step-card[data-state="leave"]{
+  opacity:0;transform:translateX(-24px);
+  transition:opacity 220ms var(--ease-out),transform 300ms var(--ease-out);
+}
+
+.steps__foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:20px}
+.step-dots{display:flex;gap:7px}
+.step-dots button{
+  width:8px;height:8px;border-radius:99px;background:rgba(59,42,32,.16);
+  transition:width 360ms var(--ease-out),background 360ms var(--ease-out);
+}
+.step-dots button.is-active{width:24px;background:var(--caramel-2)}
+.stepper{display:flex;gap:8px}
+.stepper button{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);
+  display:grid;place-items:center;color:var(--ink-2);
+  transition:border-color var(--dur-fast),color var(--dur-fast),background var(--dur-fast),transform var(--dur-fast);
+}
+.stepper button:hover:not(:disabled){border-color:var(--caramel);color:var(--caramel-2);background:rgba(190,138,92,.08);transform:translateY(-1px)}
+.stepper button:disabled{opacity:.35;cursor:not-allowed}
+.stepper svg{width:16px;height:16px}
+
+/* ============================================================
+   10. 注水动画
+   ============================================================ */
+.pour__top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.phase-chips{display:flex;gap:6px}
+.phase-chip{
+  font-size:11px;letter-spacing:.08em;padding:5px 11px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-3);
+  transition:background var(--dur) var(--ease-out),color var(--dur) var(--ease-out),border-color var(--dur) var(--ease-out);
+}
+.phase-chip.is-done{color:var(--ink-2);border-color:rgba(190,138,92,.4)}
+.phase-chip.is-active{background:var(--espresso);border-color:var(--espresso);color:#F7EEE2}
+.pour__stage{margin:0 -8px;display:grid;place-items:center}
+.pour-svg{width:100%;height:auto;max-height:372px;overflow:visible}
+.pour-svg text{font-family:var(--sans)}
+.pour__hud{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+  margin-top:auto;padding-top:16px;border-top:1px solid var(--line);
+}
+.pour__timer{font-family:var(--serif);font-size:clamp(24px,2.6vw,30px);color:var(--espresso);font-variant-numeric:tabular-nums;line-height:1}
+.pour__label{font-size:11px;letter-spacing:.12em;color:var(--ink-3);margin-top:8px}
+.pour__right{text-align:right}
+.pour__grams{font-family:var(--serif);font-size:15px;color:var(--caramel-2);font-variant-numeric:tabular-nums}
+.pour__btn{
+  display:inline-flex;align-items:center;gap:8px;margin-top:10px;
+  padding:9px 16px;border-radius:999px;background:var(--espresso);color:#FAF3E9;
+  font-size:12.5px;letter-spacing:.04em;
+  transition:transform var(--dur-fast) var(--ease-out),background var(--dur-fast);
+}
+.pour__btn:hover{background:#4A3527;transform:translateY(-1px)}
+.pour__btn svg{width:13px;height:13px}
+
+/* 注水 SVG 元素 */
+#stream{opacity:0;transition:opacity 160ms linear}
+#waterfall{transform-box:fill-box;transform-origin:top center;transform:scaleY(0);transition:transform 220ms var(--ease-out)}
+#bed{transform-box:fill-box;transform-origin:center bottom}
+#level{transform-box:fill-box;transform-origin:center bottom;transform:scaleY(.06)}
+#kettle{transform-box:fill-box;transform-origin:80% 60%;transition:transform 700ms var(--ease-out)}
+#drip{opacity:0}
+.pour-svg .drop{opacity:0}
+.pour-svg.is-pouring #stream{opacity:1}
+.pour-svg.is-pouring #drip{opacity:1}
+.pour-svg.is-pouring #waterfall{transform:scaleY(1)}
+.pour-svg.is-pouring .drop{animation:dropFall 1.15s var(--ease-soft) infinite}
+.pour-svg.is-pouring .drop:nth-of-type(2){animation-delay:.35s}
+@keyframes dropFall{
+  0%{opacity:0;transform:translateY(-8px)}
+  20%{opacity:.85}
+  80%{opacity:.6}
+  100%{opacity:0;transform:translateY(26px)}
+}
+.pour-svg.is-tilted #kettle{transform:rotate(-2.4deg)}
+.pour-svg .phase-badge{fill:rgba(59,42,32,.06)}
+
+/* ============================================================
+   11. 参数小助手
+   ============================================================ */
+.param__top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.roast-switch{
+  display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:rgba(59,42,32,.055);
+}
+.roast-switch button{
+  padding:9px 20px;border-radius:999px;font-size:13px;color:var(--ink-2);letter-spacing:.04em;
+  transition:background var(--dur) var(--ease-out),color var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-out),font-weight var(--dur);
+}
+.roast-switch button:hover{color:var(--espresso)}
+.roast-switch button.is-active{
+  background:#FFFDF9;color:var(--espresso);font-weight:600;
+  box-shadow:0 8px 18px -12px rgba(59,42,32,.6);
+}
+.param-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.param-item{border-top:1px solid var(--line);padding-top:13px}
+.param-item span{font-size:11px;letter-spacing:.1em;color:var(--ink-3)}
+.param-item b{
+  display:block;margin-top:5px;font-family:var(--serif);font-weight:500;
+  font-size:clamp(21px,2.3vw,28px);color:var(--espresso);line-height:1.2;
+  font-variant-numeric:tabular-nums;
+}
+.param-item b em{font-style:normal;font-size:12.5px;color:var(--ink-3);margin-left:2px;letter-spacing:.04em}
+.param-tip{
+  margin-top:22px;padding:13px 16px;border-radius:14px;
+  background:rgba(190,138,92,.075);border:1px dashed rgba(190,138,92,.34);
+  font-size:13.2px;line-height:1.85;color:var(--ink-2);
+}
+.param-tip b{color:var(--espresso);font-weight:600}
+.param__cup{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+.param__cup svg{width:26px;height:26px;color:var(--crema);transition:color 520ms var(--ease-out)}
+.param__cup[data-roast="light"] svg{color:#DCC19C}
+.param__cup[data-roast="medium"] svg{color:#B07B4C}
+.param__cup[data-roast="dark"] svg{color:#5A3B28}
+
+/* ============================================================
+   12. 手风琴（翻车补救）
+   ============================================================ */
+.acc{margin-top:6px;border-top:1px solid var(--line)}
+.acc__item{border-bottom:1px solid var(--line)}
+.acc__btn{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;
+  padding:17px 2px;text-align:left;
+}
+.acc__q{font-family:var(--serif);font-size:15.5px;color:var(--espresso);line-height:1.6;transition:color var(--dur-fast)}
+.acc__btn:hover .acc__q{color:var(--caramel-2)}
+.acc__icon{
+  position:relative;flex:none;width:24px;height:24px;border-radius:50%;
+  border:1px solid var(--line-2);
+  transition:transform var(--dur-mid) var(--ease-out),background var(--dur),border-color var(--dur);
+}
+.acc__icon::before,.acc__icon::after{
+  content:"";position:absolute;top:50%;left:50%;background:var(--ink-2);border-radius:2px;
+  transform:translate(-50%,-50%);transition:background var(--dur);
+}
+.acc__icon::before{width:9px;height:1px}
+.acc__icon::after{width:1px;height:9px}
+.acc__item.is-open .acc__icon{transform:rotate(45deg);background:var(--espresso);border-color:var(--espresso)}
+.acc__item.is-open .acc__icon::before,.acc__item.is-open .acc__icon::after{background:#FAF3E9}
+.acc__item.is-open .acc__icon::after{opacity:0}
+.acc__body{
+  max-height:0;overflow:hidden;opacity:0;
+  transition:max-height var(--dur-mid) var(--ease-out),opacity var(--dur) var(--ease-out);
+}
+.acc__item.is-open .acc__body{opacity:1;transition:max-height 420ms var(--ease-out),opacity 300ms var(--ease-out) 50ms}
+.acc__inner{padding:0 24px 20px 2px;font-size:13.8px;line-height:1.92;color:var(--ink-2)}
+.acc__inner b{color:var(--espresso);font-weight:600}
+.acc__inner .symptom{display:block;font-size:11.5px;letter-spacing:.06em;color:var(--caramel-2);margin-bottom:6px}
+
+/* ============================================================
+   13. 风味地图
+   ============================================================ */
+.flavor{display:grid;grid-template-columns:1.02fr .98fr;gap:22px;align-items:stretch}
+.tri-wrap{position:relative;margin:-6px 0 0}
+.tri{width:100%;height:auto;touch-action:none;cursor:crosshair;overflow:visible}
+.tri__area{transition:opacity var(--dur)}
+.tri__grid line{stroke:rgba(59,42,32,.09);stroke-width:1;stroke-dasharray:3 5}
+.tri__label{font-family:var(--serif);font-size:14px;fill:var(--ink-2);letter-spacing:.12em}
+.tri__label-en{font-family:var(--sans);font-size:9px;letter-spacing:.22em;fill:var(--ink-3)}
+.tri__point-halo{fill:rgba(190,138,92,.14)}
+.tri__point{fill:var(--espresso);stroke:#FFFDF9;stroke-width:2.5;transition:fill var(--dur)}
+.tri.is-dragging .tri__point{fill:var(--caramel-2)}
+.tri__caption{font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;fill:var(--ink-3)}
+
+.sliders{display:grid;gap:14px;margin-top:22px}
+.slider{display:grid;grid-template-columns:44px 1fr 40px;align-items:center;gap:12px}
+.slider label{font-size:12.5px;color:var(--ink-2);letter-spacing:.06em}
+.slider output{font-family:var(--serif);font-size:13px;color:var(--ink-3);text-align:right;font-variant-numeric:tabular-nums}
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track{height:3px;border-radius:99px;background:rgba(59,42,32,.12)}
+input[type="range"]::-moz-range-track{height:3px;border-radius:99px;background:rgba(59,42,32,.12)}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-6.5px;border-radius:50%;
+  background:#FFFDF9;border:1.5px solid var(--caramel-2);
+  box-shadow:0 3px 8px -3px rgba(59,42,32,.5);
+  transition:transform var(--dur-fast) var(--ease-out),background var(--dur-fast);
+}
+input[type="range"]::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;background:#FFFDF9;border:1.5px solid var(--caramel-2);
+  box-shadow:0 3px 8px -3px rgba(59,42,32,.5);
+}
+input[type="range"]:hover::-webkit-slider-thumb{transform:scale(1.12);background:#F9EFE2}
+input[type="range"]:focus-visible{outline-offset:6px}
+
+.result{padding:26px 24px;position:relative}
+.result.is-fading{opacity:0;transform:translateY(8px)}
+.result{transition:opacity 200ms var(--ease-out),transform 240ms var(--ease-out)}
+.result__tag{font-size:10px;letter-spacing:.2em;color:var(--caramel-2);text-transform:uppercase}
+.result__name{font-family:var(--serif);font-size:clamp(22px,2.4vw,28px);color:var(--espresso);margin-top:12px;line-height:1.35}
+.result__desc{margin-top:12px;font-size:14px;line-height:1.92;color:var(--ink-2);min-height:5.6em}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chips li{
+  font-size:11.5px;letter-spacing:.05em;padding:4px 11px;border-radius:999px;
+  background:rgba(239,225,207,.8);color:var(--caramel-2);
+}
+.result__meta{display:flex;gap:24px;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.result__meta dt{font-size:10.5px;letter-spacing:.1em;color:var(--ink-3)}
+.result__meta dd{margin:3px 0 0;font-family:var(--serif);font-size:14.5px;color:var(--espresso)}
+.result__tip{
+  margin-top:22px;padding:14px 16px;border-radius:14px;
+  background:rgba(239,225,207,.5);border:1px dashed rgba(190,138,92,.32);
+  font-size:13px;line-height:1.9;color:var(--ink-2);
+}
+.result__tip b{
+  display:block;margin-bottom:5px;
+  font-family:var(--sans);font-weight:700;font-size:10px;letter-spacing:.18em;
+  color:var(--caramel-2);text-transform:uppercase;
+}
+.result__actions{
+  margin-top:auto;padding-top:22px;display:flex;gap:20px;flex-wrap:wrap;
+}
+.result__actions a{
+  position:relative;font-size:12.5px;letter-spacing:.02em;color:var(--caramel-2);
+  padding-bottom:2px;
+}
+.result__actions a::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:currentColor;opacity:.32;
+  transform:scaleX(0);transform-origin:left;
+  transition:transform var(--dur) var(--ease-out);
+}
+.result__actions a:hover::after{transform:scaleX(1)}
+
+/* 场景 Tab */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:22px}
+.tabs button{
+  position:relative;padding:11px 16px;font-size:13.5px;color:var(--ink-2);
+  transition:color var(--dur-fast);
+}
+.tabs button::after{
+  content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;border-radius:2px;
+  background:var(--espresso);transform:scaleX(0);transform-origin:left;
+  transition:transform var(--dur) var(--ease-out);
+}
+.tabs button:hover{color:var(--espresso)}
+.tabs button.is-active{color:var(--espresso);font-weight:600}
+.tabs button.is-active::after{transform:scaleX(1)}
+.tab-panel{display:none}
+.tab-panel.is-active{display:block;animation:panelIn 460ms var(--ease-out) both}
+@keyframes panelIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.scene{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.scene__icon{
+  width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+  background:rgba(239,225,207,.8);color:var(--caramel-2);flex:none;
+}
+.scene__title{font-family:var(--serif);font-size:17px;color:var(--espresso)}
+.scene__desc{font-size:13.4px;line-height:1.85;color:var(--ink-2);margin-top:6px}
+.scene__list{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.scene__list span{
+  font-size:11px;letter-spacing:.04em;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--line-2);color:var(--ink-2);
+}
+
+/* 避坑清单 */
+.pitfalls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.pitfall{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:14px 15px;border:1px solid var(--line);border-radius:14px;
+  background:rgba(255,253,249,.62);
+  cursor:pointer;
+  transition:background var(--dur) var(--ease-out),border-color var(--dur) var(--ease-out),opacity var(--dur) var(--ease-out),transform var(--dur) var(--ease-out);
+}
+.pitfall:hover{border-color:rgba(190,138,92,.45);background:rgba(255,253,249,.95);transform:translateY(-1px)}
+.pitfall input{
+  appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;margin:3px 0 0;
+  border:1px solid var(--line-2);border-radius:6px;background:#FFFDF9;position:relative;
+  transition:background var(--dur) var(--ease-out),border-color var(--dur) var(--ease-out);
+  cursor:pointer;
+}
+.pitfall input::after{
+  content:"";position:absolute;left:5px;top:1.5px;width:5px;height:9px;
+  border:solid #FFFDF9;border-width:0 2px 2px 0;transform:rotate(45deg) scale(.4);opacity:0;
+  transition:opacity var(--dur) var(--ease-out),transform var(--dur) var(--ease-out);
+}
+.pitfall input:checked{background:var(--caramel-2);border-color:var(--caramel-2)}
+.pitfall input:checked::after{opacity:1;transform:rotate(45deg) scale(1)}
+.pitfall__text{font-size:13.2px;line-height:1.75;color:var(--ink-2);position:relative;transition:color var(--dur)}
+.pitfall__text::after{
+  content:"";position:absolute;left:0;right:0;top:52%;height:1px;
+  background:rgba(169,113,63,.65);transform:scaleX(0);transform-origin:left;
+  transition:transform 380ms var(--ease-out);
+}
+.pitfall.is-done{opacity:.6}
+.pitfall.is-done .pitfall__text{color:var(--ink-3)}
+.pitfall.is-done .pitfall__text::after{transform:scaleX(1)}
+.pitfall__count{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:14px;font-size:11.5px;letter-spacing:.06em;color:var(--ink-3);
+}
+.pitfall__count b{font-family:var(--serif);font-size:14px;color:var(--caramel-2)}
+
+/* ============================================================
+   14. 咖啡手账
+   ============================================================ */
+.log-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:22px;align-items:stretch}
+.form{display:flex;flex-direction:column;gap:14px;flex:1}
+.field{display:grid;gap:7px}
+.quickfill{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.quickfill__label{font-size:11px;letter-spacing:.08em;color:var(--ink-3);margin-right:2px}
+.qf{
+  font-size:12px;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--line-2);color:var(--ink-2);background:rgba(255,255,255,.55);
+  transition:border-color var(--dur-fast),color var(--dur-fast),background var(--dur-fast),transform var(--dur-fast);
+}
+.qf:hover{border-color:var(--caramel);color:var(--caramel-2);background:#FFFDF9;transform:translateY(-1px)}
+.qf:active{transform:translateY(0)}
+.field label{font-size:11px;letter-spacing:.1em;color:var(--ink-3)}
+.field input,.field textarea{
+  width:100%;padding:12px 14px;border-radius:12px;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.62);
+  font-size:14px;color:var(--espresso);line-height:1.75;
+  transition:border-color var(--dur-fast),background var(--dur-fast),box-shadow var(--dur-fast);
+}
+.field input::placeholder,.field textarea::placeholder{color:#B3A292;font-size:13px}
+.field input:focus,.field textarea:focus{
+  outline:none;border-color:var(--caramel);background:#FFFDF9;
+  box-shadow:0 0 0 4px rgba(190,138,92,.13);
+}
+.field textarea{resize:vertical;min-height:92px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form__foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:auto;padding-top:14px}
+.form__note{font-size:11px;line-height:1.65;color:var(--ink-3);max-width:17em}
+.btn--sm{padding:11px 20px;font-size:13px}
+
+.log-stats{display:flex;gap:26px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.log-stats div{display:grid;gap:1px}
+.log-stats b{font-family:var(--serif);font-size:19px;font-weight:500;color:var(--espresso);font-variant-numeric:tabular-nums}
+.log-stats span{font-size:10.5px;letter-spacing:.08em;color:var(--ink-3)}
+
+.log-list{display:grid;gap:12px}
+.log-card{
+  position:relative;padding:16px 48px 16px 18px;border-radius:16px;
+  background:rgba(255,253,249,.92);border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  overflow:hidden;
+  transition:transform var(--dur) var(--ease-out),opacity var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-out),max-height 300ms var(--ease-out),padding 300ms var(--ease-out),margin 300ms var(--ease-out),border-color var(--dur);
+}
+.log-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.log-card__top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.log-card__bean{font-family:var(--serif);font-size:16px;color:var(--espresso);line-height:1.5}
+.log-card__meta{font-size:11px;letter-spacing:.05em;color:var(--ink-3)}
+.log-card__feeling{margin-top:7px;font-size:13.3px;line-height:1.8;color:var(--ink-2);word-break:break-word}
+.log-card__time{font-size:10.5px;color:#B3A292;margin-top:8px;letter-spacing:.04em}
+.log-card__del{
+  position:absolute;right:12px;top:12px;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;color:var(--ink-3);opacity:0;
+  transition:opacity var(--dur-fast),background var(--dur-fast),color var(--dur-fast);
+}
+.log-card:hover .log-card__del,.log-card__del:focus-visible{opacity:1}
+.log-card__del:hover{background:rgba(190,138,92,.14);color:var(--caramel-2)}
+.log-card.is-enter{opacity:0;transform:translateY(-12px) scale(.965)}
+.log-card.is-enter.is-in{opacity:1;transform:none;transition:opacity 340ms var(--ease-out),transform 420ms var(--ease-out)}
+.log-card.is-leaving{
+  opacity:0;transform:scale(.94);max-height:0 !important;
+  padding-top:0;padding-bottom:0;margin-bottom:-12px;border-color:transparent;
+}
+.log-empty{
+  padding:40px 22px;text-align:center;border:1px dashed var(--line-2);border-radius:16px;
+  color:var(--ink-3);font-size:13px;line-height:1.95;
+}
+.log-empty b{display:block;font-family:var(--serif);font-size:15px;color:var(--ink-2);margin-bottom:6px}
+
+.samples{
+  position:relative;margin-top:20px;padding:18px 20px 16px;border-radius:18px;
+  background:linear-gradient(150deg,rgba(239,225,207,.72),rgba(255,253,249,.45));
+  border:1px solid var(--line);
+}
+.samples__label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}
+.sample-cycle{position:relative;min-height:96px;margin-top:10px}
+.sample-slide{
+  position:absolute;inset:0;opacity:0;transform:translateY(8px);
+  transition:opacity 420ms var(--ease-out),transform 420ms var(--ease-out);
+  pointer-events:none;
+}
+.sample-slide.is-active{opacity:1;transform:none;pointer-events:auto}
+.sample-slide .bean{font-family:var(--serif);font-size:15px;color:var(--espresso)}
+.sample-slide .bean small{font-family:var(--sans);font-size:10.5px;color:var(--ink-3);letter-spacing:.06em;margin-left:8px}
+.sample-slide p{font-size:12.8px;line-height:1.85;color:var(--ink-2);margin-top:6px}
+.samples__dots{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
+.samples__dots button{width:6px;height:6px;border-radius:99px;background:rgba(59,42,32,.2);transition:width var(--dur) var(--ease-out),background var(--dur)}
+.samples__dots button.is-active{width:18px;background:var(--caramel-2)}
+
+.achievement{
+  display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px 18px;
+  border-radius:16px;color:#F6EBDC;
+  background:linear-gradient(120deg,#3B2A20 0%,#5B4130 100%);
+  box-shadow:var(--shadow-md);
+}
+.achievement.is-new{animation:badgeIn 680ms var(--ease-out) both}
+@keyframes badgeIn{
+  0%{opacity:0;transform:translateY(16px) scale(.94)}
+  55%{opacity:1;transform:translateY(0) scale(1.03)}
+  100%{opacity:1;transform:none}
+}
+.achievement__ring{
+  width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;
+  border:1px solid rgba(246,235,220,.42);font-family:var(--serif);font-size:13px;letter-spacing:.04em;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.22),transparent 60%);
+}
+.achievement__title{font-family:var(--serif);font-size:14.5px;letter-spacing:.04em}
+.achievement__sub{font-size:11.5px;color:rgba(246,235,220,.72);margin-top:2px;letter-spacing:.02em}
+
+/* 小节标题 */
+.subhead{margin:clamp(44px,6vh,68px) 0 20px}
+.subhead__title{font-size:clamp(18px,2.1vw,23px);color:var(--espresso);margin-top:9px}
+.subhead__row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+
+/* ============================================================
+   15. 页脚
+   ============================================================ */
+.footer{
+  margin-top:clamp(56px,8vh,90px);padding:clamp(44px,6vh,66px) 0 30px;
+  border-top:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(246,238,226,.55),rgba(239,225,207,.62));
+}
+.footer__grid{display:grid;grid-template-columns:1.35fr .65fr;gap:clamp(28px,5vw,64px)}
+.footer h3{font-size:clamp(19px,2vw,23px);color:var(--espresso)}
+.footer__note{margin-top:14px;font-size:13px;line-height:1.95;color:var(--ink-2);max-width:42em}
+.footer__note b{color:var(--espresso);font-weight:600}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.stack span{
+  font-size:11px;letter-spacing:.05em;padding:5px 11px;border-radius:999px;
+  border:1px solid var(--line-2);color:var(--ink-2);background:rgba(255,255,255,.5);
+}
+.footer__links{display:grid;gap:10px;justify-items:start;align-content:start}
+.footer__links .eyebrow{margin-bottom:4px}
+.footer__links a{
+  font-size:13px;color:var(--ink-2);border-bottom:1px solid transparent;
+  transition:color var(--dur-fast),border-color var(--dur-fast);
+}
+.footer__links a:hover{color:var(--caramel-2);border-color:rgba(190,138,92,.5)}
+.footer__bottom{
+  margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  font-size:11.5px;color:var(--ink-3);letter-spacing:.03em;
+}
+.footer__top{
+  display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-2);
+  transition:color var(--dur-fast),gap var(--dur-fast);
+}
+.footer__top:hover{color:var(--caramel-2);gap:11px}
+
+/* ============================================================
+   16. 轻提示
+   ============================================================ */
+.toast{
+  position:fixed;left:50%;bottom:30px;z-index:70;
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  padding:11px 20px;border-radius:999px;background:var(--espresso);color:#FAF3E9;
+  font-size:13px;letter-spacing:.02em;box-shadow:var(--shadow-md);
+  transition:opacity 260ms var(--ease-out),transform 300ms var(--ease-out);
+}
+.toast.is-show{opacity:1;transform:translate(-50%,0)}
+
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+
+/* ============================================================
+   17. 响应式
+   ============================================================ */
+@media (max-width:1080px){
+  .hero__grid{grid-template-columns:1fr;gap:clamp(28px,5vh,52px)}
+  .hero__art{justify-items:start}
+  .cup-scene{width:min(420px,100%)}
+  .brew-top,.brew-bottom,.flavor,.log-grid,.two-col{grid-template-columns:1fr}
+  .footer__grid{grid-template-columns:1fr;gap:32px}
+}
+@media (max-width:900px){
+  .flip-grid{grid-template-columns:1fr}
+  .flip{min-height:220px}
+  .flip__q{padding-top:16px}
+  .nav a{padding:9px 11px;font-size:13px}
+  .brand__sub{display:none}
+  .param-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .topbar__inner{height:64px;gap:12px}
+  .topbar__meta{display:none}
+  .brand__text{display:none}
+  .nav{gap:0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{white-space:nowrap;padding:8px 7px;font-size:12.5px;letter-spacing:0}
+  .nav a::after{left:7px;right:7px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;font-size:13px;padding:10px 13px}
+  .hero__art-note{display:none}
+  .wrap{width:calc(100% - 36px)}
+  .hero{padding-top:clamp(104px,16vh,128px)}
+  .section__head{grid-template-columns:1fr;gap:10px}
+  .section__num{padding-top:0}
+  .section__num::after{display:none}
+  .timeline::before{left:7px}
+  .tl{grid-template-columns:1fr;gap:4px;padding-left:26px}
+  .tl__dot{left:2.5px;top:14px}
+  .tl__year{text-align:left;padding-top:0;font-size:12px}
+  .tl__title{font-size:17px}
+  .pitfalls{grid-template-columns:1fr}
+  .field-row{grid-template-columns:1fr}
+  .form__foot{flex-direction:column;align-items:stretch;gap:12px}
+  .form__note{max-width:none}
+  .form__foot .btn{justify-content:center;white-space:nowrap}
+  .step-host{min-height:0}
+  .scene{grid-template-columns:1fr}
+  .scene__icon{width:44px;height:44px;border-radius:13px}
+  .hero__stats{gap:22px}
+  .footer__bottom{flex-direction:column;align-items:flex-start;gap:10px}
+  .log-card__del{opacity:1}
+}
+
+@media (max-width:430px){
+  .nav a[href="#home"]{display:none}
+  .flip{min-height:186px}
+  .flip__q{font-size:18px}
+  .section{padding:56px 0}
+  .hero{padding-top:96px}
+}
+
+/* ============================================================
+   18. 动效降级：尊重系统"减少动态效果"
+   ============================================================ */@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    transition-delay:0ms !important;
+    scroll-behavior:auto !important;
+  }
+  html{scroll-behavior:auto}
+  .reveal,[data-enter]{opacity:1 !important;transform:none !important}
+  .marquee__track,.steam path,.float-bean,.pour-svg.is-pouring .drop{animation:none !important}
+  .marquee__track{transform:none}
+  .hero__title .swoosh::before{animation:none !important;transform:none}
+}
+
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="progress-rail" aria-hidden="true"><span id="progressBar"></span></div>
+<!-- ============================== 顶栏 ============================== -->
+<header class="topbar" id="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="#home" aria-label="手冲手账 · 回到首页">
+      <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle class="ring" cx="20" cy="20" r="17.5"></circle>
+        <ellipse cx="20" cy="20" rx="7" ry="10.6" transform="rotate(-22 20 20)" fill="currentColor" opacity=".9"></ellipse>
+        <path d="M15.4 25.6c3.4-2.6 5-6 5.2-10.4" fill="none" stroke="#FBF7F0" stroke-width="1.5" stroke-linecap="round"></path>
+      </svg>
+      <span class="brand__text">
+        <span class="brand__name">手冲手账</span>
+        <span class="brand__sub">Slow Coffee Notes</span>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a href="#home" class="is-active">首页</a>
+      <a href="#culture">文化速览</a>
+      <a href="#brew">手冲入门</a>
+      <a href="#flavor">风味地图</a>
+      <a href="#log">咖啡手账</a>
+    </nav>
+
+    <div class="topbar__meta">
+      <a class="meta-pill" href="#log" title="打开我的咖啡手账">
+        <span class="dot" aria-hidden="true"></span>已记录 <span id="pillCount">0</span> 杯
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============================== 首屏 ============================== -->
+<section class="hero" id="home">
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow hero__eyebrow" data-enter>
+        <span class="rule" aria-hidden="true"></span>写给宿舍党 · 零基础 · 预算 ¥100–300
+      </p>
+      <h1 class="hero__title" data-enter>
+        <span class="line">手冲<span class="swoosh">没那么玄</span>。</span>
+        <span class="line">一把壶，一张滤纸，</span>
+        <span class="line">一点耐心。</span>
+      </h1>
+      <p class="hero__lead" data-enter>
+        水温 <strong>90°C</strong> 左右，粉水比 <strong>1:15</strong>，先闷蒸 <strong>30 秒</strong>——剩下的，交给时间。
+        <br>
+        <span class="quote">3 分钟读懂精品咖啡，10 分钟照着冲第一壶。</span>
+      </p>
+      <div class="hero__cta" data-enter>
+        <a class="btn btn--solid" href="#brew">
+          10 分钟上手
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 8h10M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+        <a class="btn btn--ghost" href="#culture">先看文化速览</a>
+      </div>
+      <ul class="hero__stats" data-enter>
+        <li class="hero__stat"><b>15g</b><span>一平勺的粉量</span></li>
+        <li class="hero__stat"><b>1:15</b><span>粉水比</span></li>
+        <li class="hero__stat"><b>2:00</b><span>一杯的时间</span></li>
+        <li class="hero__stat"><b>¥100</b><span>能开始的预算</span></li>
+      </ul>
+    </div>
+
+    <div class="hero__art" aria-hidden="true">
+      <svg class="cup-scene" viewBox="0 0 480 480">
+        <defs>
+          <radialGradient id="glow" cx="46%" cy="36%" r="68%">
+            <stop offset="0%" stop-color="#F8ECDB"></stop>
+            <stop offset="58%" stop-color="#F0DFC8"></stop>
+            <stop offset="100%" stop-color="#EFE1CF" stop-opacity=".15"></stop>
+          </radialGradient>
+          <linearGradient id="coffeeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#A96A3D"></stop>
+            <stop offset="100%" stop-color="#5A3520"></stop>
+          </linearGradient>
+          <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".92"></stop>
+            <stop offset="52%" stop-color="#FFFDF9" stop-opacity=".5"></stop>
+            <stop offset="100%" stop-color="#F6EBDB" stop-opacity=".8"></stop>
+          </linearGradient>
+          <clipPath id="serverClip">
+            <rect x="168" y="308" width="144" height="116" rx="18"></rect>
+          </clipPath>
+        </defs>
+
+        <circle cx="240" cy="246" r="188" fill="url(#glow)"></circle>
+        <circle cx="240" cy="246" r="188" fill="none" stroke="#C9A987" stroke-opacity=".55" stroke-dasharray="1 8" stroke-linecap="round"></circle>
+        <text class="ring-label" x="240" y="40" text-anchor="middle">SLOW COFFEE</text>
+        <text class="ring-label" x="240" y="462" text-anchor="middle">POUR OVER · 15G / 225G</text>
+
+        <!-- 热气 -->
+        <g class="steam">
+          <path d="M330 182c-9-13 9-20 0-33s7-18 2-28"></path>
+          <path d="M349 190c-8-12 8-18 0-30s6-16 2-25"></path>
+          <path d="M367 176c-7-11 7-16 0-27s5-14 2-22"></path>
+        </g>
+
+        <!-- 手冲壶 -->
+        <g id="heroKettle">
+          <path d="M58 100c0-15 16-25 36-25s36 10 36 25v38c0 15-16 25-36 25s-36-10-36-25Z"
+                fill="#FFFDF9" stroke="#3B2A20" stroke-opacity=".28" stroke-width="1.6"></path>
+          <path d="M94 75v-9" stroke="#3B2A20" stroke-opacity=".3" stroke-width="1.6" stroke-linecap="round"></path>
+          <ellipse cx="94" cy="75" rx="26" ry="7" fill="#F1E3D1" stroke="#3B2A20" stroke-opacity=".26" stroke-width="1.4"></ellipse>
+          <circle cx="94" cy="65" r="4.2" fill="#FFFDF9" stroke="#3B2A20" stroke-opacity=".3" stroke-width="1.4"></circle>
+          <path d="M60 110c-17 8-19 36 3 43" fill="none" stroke="#3B2A20" stroke-opacity=".24" stroke-width="7" stroke-linecap="round"></path>
+          <path d="M60 110c-17 8-19 36 3 43" fill="none" stroke="#FFFDF9" stroke-width="4.4" stroke-linecap="round"></path>
+          <path d="M127 108c23 1 38 12 50 30" fill="none" stroke="#3B2A20" stroke-opacity=".26" stroke-width="7.4" stroke-linecap="round"></path>
+          <path d="M127 108c23 1 38 12 50 30" fill="none" stroke="#FFFDF9" stroke-width="4.4" stroke-linecap="round"></path>
+        </g>
+
+        <!-- 滤杯与粉层 -->
+        <path d="M158 197 216 300h48l58-103Z" fill="#FFFDF9" fill-opacity=".86"
+              stroke="#3B2A20" stroke-opacity=".26" stroke-width="1.6" stroke-linejoin="round"></path>
+        <path d="M174 199 222 294M306 199 258 294" stroke="#3B2A20" stroke-opacity=".1" stroke-width="1"></path>
+        <path d="M240 296 216 300h48Z" fill="#EFE1CF" stroke="#3B2A20" stroke-opacity=".22" stroke-width="1.4"></path>
+        <ellipse cx="240" cy="300" rx="46" ry="10" fill="#F3E6D5" stroke="#3B2A20" stroke-opacity=".18" stroke-width="1.2"></ellipse>
+        <path d="M311 212c23 5 26 34 7 41" fill="none" stroke="#3B2A20" stroke-opacity=".24" stroke-width="5.5" stroke-linecap="round"></path>
+
+        <ellipse cx="240" cy="196" rx="82" ry="15" fill="#F6EEE2" stroke="#3B2A20" stroke-opacity=".24" stroke-width="1.5"></ellipse>
+        <ellipse cx="240" cy="198" rx="69" ry="11" fill="#E9D6BE"></ellipse>
+        <g id="heroBed">
+          <ellipse cx="240" cy="199" rx="54" ry="8.6" fill="#8A5836"></ellipse>
+          <ellipse cx="240" cy="197" rx="40" ry="5.2" fill="#A9713F"></ellipse>
+          <ellipse cx="236" cy="195" rx="13" ry="2.6" fill="#C08A5E" opacity=".55"></ellipse>
+        </g>
+        <ellipse cx="240" cy="196" rx="82" ry="15" fill="none" stroke="#3B2A20" stroke-opacity=".16" stroke-width="1.2"></ellipse>
+        <g id="heroStream">
+          <path d="M177 138C198 159 224 178 238 199" fill="none" stroke="#C79A6B" stroke-opacity=".8"
+                stroke-width="3.6" stroke-linecap="round" stroke-dasharray="7 9"></path>
+          <path d="M175 137C196 158 222 177 236 198" fill="none" stroke="#FFFDF9" stroke-opacity=".55"
+                stroke-width="1.2" stroke-linecap="round"></path>
+        </g>
+
+        <!-- 下壶 -->
+        <ellipse cx="240" cy="428" rx="74" ry="9" fill="#3B2A20" opacity=".07"></ellipse>
+        <rect x="168" y="308" width="144" height="116" rx="18" fill="url(#glassGrad)"
+              stroke="#3B2A20" stroke-opacity=".24" stroke-width="1.6"></rect>
+        <g clip-path="url(#serverClip)">
+          <rect id="heroLevel" x="168" y="352" width="144" height="72" fill="url(#coffeeGrad)"></rect>
+          <ellipse cx="240" cy="352" rx="74" ry="4.2" fill="#C79A6B" opacity=".55"></ellipse>
+        </g>
+        <rect x="168" y="308" width="144" height="116" rx="18" fill="none"
+              stroke="#3B2A20" stroke-opacity=".2" stroke-width="1.2"></rect>
+        <rect x="183" y="322" width="8" height="86" rx="4" fill="#FFFFFF" opacity=".55"></rect>
+        <path d="M312 336c21 3 24 30 6 38" fill="none" stroke="#3B2A20" stroke-opacity=".2" stroke-width="6" stroke-linecap="round"></path>
+
+        <!-- 落豆 -->
+        <g class="float-bean">
+          <ellipse cx="86" cy="380" rx="11" ry="7.4" transform="rotate(-28 86 380)" fill="#8A5836" opacity=".8"></ellipse>
+          <path d="M79 385c4-2 6-5 7-8" stroke="#FBF7F0" stroke-width="1.4" stroke-linecap="round" opacity=".8"></path>
+        </g>
+        <g class="float-bean">
+          <ellipse cx="112" cy="408" rx="9" ry="6" transform="rotate(18 112 408)" fill="#A9713F" opacity=".7"></ellipse>
+          <path d="M106 411c3-1 5-4 6-7" stroke="#FBF7F0" stroke-width="1.2" stroke-linecap="round" opacity=".7"></path>
+        </g>
+        <g class="float-bean">
+          <ellipse cx="352" cy="392" rx="10" ry="6.6" transform="rotate(36 352 392)" fill="#8A5836" opacity=".55"></ellipse>
+          <path d="M358 397c-3-1-5-4-6-7" stroke="#FBF7F0" stroke-width="1.2" stroke-linecap="round" opacity=".6"></path>
+        </g>
+      </svg>
+      <span class="hero__art-note"><i></i>15g 粉 · 225g 水 · 2:00</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 走马灯 ============================== -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    <div class="marquee__group">
+      <span class="marquee__item">15g 粉</span>
+      <span class="marquee__item">225g 水</span>
+      <span class="marquee__item">90°C</span>
+      <span class="marquee__item">先闷蒸 30 秒</span>
+      <span class="marquee__item">2:00 出杯</span>
+      <span class="marquee__item">剩下的，交给时间</span>
+      <span class="marquee__item">15g 粉</span>
+      <span class="marquee__item">225g 水</span>
+      <span class="marquee__item">90°C</span>
+      <span class="marquee__item">先闷蒸 30 秒</span>
+      <span class="marquee__item">2:00 出杯</span>
+      <span class="marquee__item">剩下的，交给时间</span>
+    </div>
+    <div class="marquee__group">
+      <span class="marquee__item">15g 粉</span>
+      <span class="marquee__item">225g 水</span>
+      <span class="marquee__item">90°C</span>
+      <span class="marquee__item">先闷蒸 30 秒</span>
+      <span class="marquee__item">2:00 出杯</span>
+      <span class="marquee__item">剩下的，交给时间</span>
+      <span class="marquee__item">15g 粉</span>
+      <span class="marquee__item">225g 水</span>
+      <span class="marquee__item">90°C</span>
+      <span class="marquee__item">先闷蒸 30 秒</span>
+      <span class="marquee__item">2:00 出杯</span>
+      <span class="marquee__item">剩下的，交给时间</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== 01 文化速览 ============================== -->
+<section class="section section--tint" id="culture">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="section__num">01</div>
+      <div>
+        <p class="eyebrow">Culture · 咖啡文化速览</p>
+        <h2 class="section__title">一杯咖啡的六次转身</h2>
+        <p class="section__desc">
+          从跳舞的山羊到宿舍书桌上的滤杯，咖啡走了一千多年。点开任意一年，看看这一杯是怎么来的——
+          <em>没有一条必须记住</em>，但知道了，喝起来会有点不一样。
+        </p>
+      </div>
+    </div>
+
+    <ol class="timeline">
+      <li class="tl reveal" style="--d:0ms">
+        <span class="tl__dot" aria-hidden="true"></span>
+        <span class="tl__year">约 850 年</span>
+        <div class="tl__main">
+          <button class="tl__head" type="button" aria-expanded="false">
+            <span class="tl__title">跳舞的山羊<small>埃塞俄比亚</small></span>
+            <span class="tl__plus" aria-hidden="true"></span>
+          </button>
+          <div class="tl__body">
+            <div class="tl__inner">
+              <p>传说牧羊人卡尔迪发现，山羊吃了某种红色果实后整夜蹦跳。他把果子带给修士，于是有了提神的饮料。</p>
+              <p>传说未必真实，但「咖啡原产于埃塞俄比亚高原」是共识——今天那些明亮的柑橘酸，还能追到这里。</p>
+              <span class="tl__tag">Legend</span>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="tl reveal" style="--d:60ms">
+        <span class="tl__dot" aria-hidden="true"></span>
+        <span class="tl__year">1450 年</span>
+        <div class="tl__main">
+          <button class="tl__head" type="button" aria-expanded="false">
+            <span class="tl__title">摩卡港<small>也门</small></span>
+            <span class="tl__plus" aria-hidden="true"></span>
+          </button>
+          <div class="tl__body">
+            <div class="tl__inner">
+              <p>也门的苏菲派信徒用咖啡保持夜间礼拜的清醒；咖啡豆从摩卡港装船出海，被阿拉伯世界垄断了近两百年。</p>
+              <p>"摩卡"后来变成一种味道的名字——巧克力、坚果、一点点发酵的果香。你在超市货架上见到的「摩卡咖啡」，源头其实就是这个港口。</p>
+              <span class="tl__tag">Trade</span>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="tl reveal" style="--d:120ms">
+        <span class="tl__dot" aria-hidden="true"></span>
+        <span class="tl__year">1683 年</span>
+        <div class="tl__main">
+          <button class="tl__head" type="button" aria-expanded="false">
+            <span class="tl__title">维也纳的几袋"饲料"<small>中欧</small></span>
+            <span class="tl__plus" aria-hidden="true"></span>
+          </button>
+          <div class="tl__body">
+            <div class="tl__inner">
+              <p>奥斯曼军队撤离维也纳，留下几袋黑色豆子。城里人以为是骆驼饲料，波兰人科尔希茨基却认得它，要下了这批货，开出中欧最早的咖啡馆之一。</p>
+              <p>咖啡馆从此变成"谁都能坐一下午"的地方——这一点，比咖啡本身更像遗产。</p>
+              <span class="tl__tag">Café</span>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="tl reveal" style="--d:180ms">
+        <span class="tl__dot" aria-hidden="true"></span>
+        <span class="tl__year">1908 年</span>
+        <div class="tl__main">
+          <button class="tl__head" type="button" aria-expanded="false">
+            <span class="tl__title">一张吸墨纸<small>德国</small></span>
+            <span class="tl__plus" aria-hidden="true"></span>
+          </button>
+          <div class="tl__body">
+            <div class="tl__inner">
+              <p>德国主妇梅丽塔·本茨嫌咖啡渣硌牙，把儿子的吸墨纸垫在黄铜壶上，扎了几个孔——滤纸滤杯就这样诞生了。</p>
+              <p>手冲的起点并不浪漫：只是<strong>不想喝到渣</strong>。你宿舍里那只几十块的滤杯，血统就在这里。</p>
+              <span class="tl__tag">Pour Over</span>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="tl reveal" style="--d:240ms">
+        <span class="tl__dot" aria-hidden="true"></span>
+        <span class="tl__year">1938 年</span>
+        <div class="tl__main">
+          <button class="tl__head" type="button" aria-expanded="false">
+            <span class="tl__title">速溶上货架<small>瑞士</small></span>
+            <span class="tl__plus" aria-hidden="true"></span>
+          </button>
+          <div class="tl__body">
+            <div class="tl__inner">
+              <p>雀巢把速溶咖啡做成量产商品。它稳定、便宜、三十秒一杯，也几乎没有"产地"这回事。</p>
+              <p>宿舍党最熟悉的那一杯，多半来自这里——不必急着否定它，它是很多人认识咖啡的第一站。</p>
+              <span class="tl__tag">Instant</span>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <li class="tl reveal" style="--d:300ms">
+        <span class="tl__dot" aria-hidden="true"></span>
+        <span class="tl__year">2000s 起</span>
+        <div class="tl__main">
+          <button class="tl__head" type="button" aria-expanded="false">
+            <span class="tl__title">第三波浪潮<small>全球</small></span>
+            <span class="tl__plus" aria-hidden="true"></span>
+          </button>
+          <div class="tl__body">
+            <div class="tl__inner">
+              <p>咖啡开始像葡萄酒一样被谈论：产区、处理法、烘焙曲线、杯测分数。手冲从吧台走进了出租屋和宿舍书桌。</p>
+              <p>而这一页想说的是：<strong>知道得再多，也只是为了让你更确定自己喜欢哪一杯。</strong></p>
+              <span class="tl__tag">Third Wave</span>
+            </div>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+    <div class="subhead reveal">
+      <p class="eyebrow">Fun facts · 冷知识</p>
+      <h3 class="subhead__title">三张卡片，拆掉三个误会</h3>
+    </div>
+
+    <div class="flip-grid">
+      <button class="flip reveal" type="button" style="--d:0ms" aria-pressed="false">
+        <span class="flip__inner">
+          <span class="flip__face">
+            <span class="flip__tag">冷知识 01</span>
+            <span class="flip__num">01</span>
+            <span class="flip__q">咖啡豆，其实是一种水果的种子？</span>
+            <span class="flip__hint">点击翻面
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M9 4.5 12.5 8 9 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </span>
+          </span>
+          <span class="flip__face flip__face--back">
+            <span class="flip__tag">答案</span>
+            <span class="flip__a">
+              对。它是咖啡樱桃里的种子，一颗果实里通常并排两粒，所以平的那一面有缝。
+              只有一粒的"圆豆"约占 5%，因为稀有，常被单独挑出来——但味道并不会凭空高级。
+            </span>
+            <span class="flip__hint">点击翻回</span>
+          </span>
+        </span>
+      </button>
+
+      <button class="flip reveal" type="button" style="--d:80ms" aria-pressed="false">
+        <span class="flip__inner">
+          <span class="flip__face">
+            <span class="flip__tag">冷知识 02</span>
+            <span class="flip__num">02</span>
+            <span class="flip__q">Espresso 是"很快"的意思吗？</span>
+            <span class="flip__hint">点击翻面
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M9 4.5 12.5 8 9 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </span>
+          </span>
+          <span class="flip__face flip__face--back">
+            <span class="flip__tag">答案</span>
+            <span class="flip__a">
+              更接近"特意为你现做"。它确实快——25 到 30 秒萃出一小杯，但名字讲的是"专门压制、只为你这一杯"。
+              所以它贵不在快，在"现做"。
+            </span>
+            <span class="flip__hint">点击翻回</span>
+          </span>
+        </span>
+      </button>
+
+      <button class="flip reveal" type="button" style="--d:160ms" aria-pressed="false">
+        <span class="flip__inner">
+          <span class="flip__face">
+            <span class="flip__tag">冷知识 03</span>
+            <span class="flip__num">03</span>
+            <span class="flip__q">"浅烘比深烘更高级"？</span>
+            <span class="flip__hint">点击翻面
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M9 4.5 12.5 8 9 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </span>
+          </span>
+          <span class="flip__face flip__face--back">
+            <span class="flip__tag">答案</span>
+            <span class="flip__a">
+              烘焙度是方向盘，不是等级。浅烘留住更多花果酸，深烘带来焦糖、坚果和厚实的苦。
+              配不上你口味的豆子，再贵也是错的。
+            </span>
+            <span class="flip__hint">点击翻回</span>
+          </span>
+        </span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 02 手冲入门 ============================== -->
+<section class="section" id="brew">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="section__num">02</div>
+      <div>
+        <p class="eyebrow">Brew · 手冲入门</p>
+        <h2 class="section__title">十分钟，冲第一壶</h2>
+        <p class="section__desc">
+          没有秤？用勺子也行。没有测温壶？烧开后开盖晾 30 秒，差不多就是 90°C。
+          目标只有一个：<em>先做出一杯能喝完的</em>。五步走完，它就是一杯手冲。
+        </p>
+      </div>
+    </div>
+
+    <div class="brew-top">
+      <!-- 分步教程 -->
+      <div class="panel">
+        <div class="panel__head">
+          <h3 class="panel__title">分步教程</h3>
+          <span class="panel__hint">键盘 ← → 也可以翻页</span>
+        </div>
+        <div class="steps__bar">
+          <div class="progress"><i id="stepProgress"></i></div>
+          <span class="steps__count" id="stepCount">第 1 / 5 步</span>
+        </div>
+        <div class="step-host" id="stepHost" aria-live="polite"></div>
+        <div class="steps__foot">
+          <div class="step-dots" id="stepDots" aria-hidden="true"></div>
+          <div class="stepper">
+            <button type="button" id="stepPrev" aria-label="上一步">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+            <button type="button" id="stepNext" aria-label="下一步">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 注水演示 -->
+      <div class="panel">
+        <div class="panel__head">
+          <h3 class="panel__title">注水演示</h3>
+          <span class="panel__hint">时长已压缩，只看节奏</span>
+        </div>
+        <div class="pour__top">
+          <div class="phase-chips" id="phaseChips" aria-hidden="true">
+            <span class="phase-chip" data-phase="bloom">闷蒸</span>
+            <span class="phase-chip" data-phase="pour">注水</span>
+            <span class="phase-chip" data-phase="done">完成</span>
+          </div>
+          <span class="panel__hint">15g 粉</span>
+        </div>
+        <div class="pour__stage">
+          <svg class="pour-svg" id="pourSvg" viewBox="0 0 400 336" role="img"
+               aria-label="手冲注水示意：先闷蒸 30 克水，再分段注到 225 克">
+            <defs>
+              <linearGradient id="pourCoffee" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#A96A3D"></stop>
+                <stop offset="100%" stop-color="#5A3520"></stop>
+              </linearGradient>
+              <linearGradient id="pourGlass" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".95"></stop>
+                <stop offset="55%" stop-color="#FFFDF9" stop-opacity=".45"></stop>
+                <stop offset="100%" stop-color="#F6EBDB" stop-opacity=".75"></stop>
+              </linearGradient>
+              <clipPath id="pourServerClip">
+                <rect x="140" y="236" width="120" height="82" rx="14"></rect>
+              </clipPath>
+            </defs>
+
+            <path d="M40 324h320" stroke="#3B2A20" stroke-opacity=".1" stroke-linecap="round"></path>
+
+            <!-- 手冲壶 -->
+            <g transform="translate(2,-18)">
+            <g id="kettle">
+              <path d="M40 94c0-15 13-26 30-26s30 11 30 26v22c0 15-13 26-30 26s-30-11-30-26Z"
+                    fill="#FFFDF9" stroke="#3B2A20" stroke-opacity=".24" stroke-width="1.5"></path>
+              <path d="M70 68v-8" stroke="#3B2A20" stroke-opacity=".26" stroke-width="1.4" stroke-linecap="round"></path>
+              <ellipse cx="70" cy="68" rx="20" ry="6" fill="#F1E3D1" stroke="#3B2A20" stroke-opacity=".22" stroke-width="1.2"></ellipse>
+              <circle cx="70" cy="59" r="3.4" fill="#FFFDF9" stroke="#3B2A20" stroke-opacity=".26" stroke-width="1.2"></circle>
+              <path d="M42 86c-12 7-13 27 2 32" fill="none" stroke="#3B2A20" stroke-opacity=".2" stroke-width="6" stroke-linecap="round"></path>
+              <path d="M42 86c-12 7-13 27 2 32" fill="none" stroke="#FFFDF9" stroke-width="3.6" stroke-linecap="round"></path>
+              <path d="M99 82c16 3 27 13 36 26" fill="none" stroke="#3B2A20" stroke-opacity=".22" stroke-width="6.4" stroke-linecap="round"></path>
+              <path d="M99 82c16 3 27 13 36 26" fill="none" stroke="#FFFDF9" stroke-width="3.8" stroke-linecap="round"></path>
+            </g>
+            </g>
+
+            <!-- 热气 -->
+            <g id="pourSteam" opacity=".55">
+              <path d="M236 104c-7-9 7-14 0-22" fill="none" stroke="#9A8574" stroke-width="1.3" stroke-linecap="round"></path>
+              <path d="M252 107c-6-8 6-13 0-20" fill="none" stroke="#9A8574" stroke-width="1.2" stroke-linecap="round"></path>
+            </g>
+
+            <!-- 滤杯 -->
+            <path d="M126 118 172 232h56l46-114Z" fill="#FFFDF9" fill-opacity=".88"
+                  stroke="#3B2A20" stroke-opacity=".22" stroke-width="1.5" stroke-linejoin="round"></path>
+            <path d="M139 120 176 226M261 120 224 226" stroke="#3B2A20" stroke-opacity=".08" stroke-width="1"></path>
+            <path d="M268 132c16 4 18 26 5 32" fill="none" stroke="#3B2A20" stroke-opacity=".2" stroke-width="5" stroke-linecap="round"></path>
+            <ellipse cx="200" cy="118" rx="74" ry="13" fill="#F6EEE2" stroke="#3B2A20" stroke-opacity=".2" stroke-width="1.4"></ellipse>
+            <ellipse cx="200" cy="120" rx="62" ry="9.5" fill="#E9D6BE"></ellipse>
+            <g id="bed">
+              <ellipse cx="200" cy="121" rx="49" ry="7.6" fill="#8A5836"></ellipse>
+              <ellipse cx="200" cy="119.5" rx="35" ry="4.6" fill="#A9713F"></ellipse>
+            </g>
+            <ellipse cx="200" cy="118" rx="74" ry="13" fill="none" stroke="#3B2A20" stroke-opacity=".14" stroke-width="1.1"></ellipse>
+
+            <!-- 水流（画在粉层之上，落进滤杯里） -->
+            <g id="stream">
+              <path d="M139 90C152 102 176 111 196 118" fill="none" stroke="#C79A6B" stroke-opacity=".85"
+                    stroke-width="3.4" stroke-linecap="round" stroke-dasharray="6 8"></path>
+              <path d="M137 89C150 101 174 110 194 117" fill="none" stroke="#FFFDF9" stroke-opacity=".5"
+                    stroke-width="1.1" stroke-linecap="round"></path>
+            </g>
+            <ellipse cx="200" cy="232" rx="30" ry="6" fill="#F3E6D5" stroke="#3B2A20" stroke-opacity=".16" stroke-width="1.1"></ellipse>
+
+            <!-- 下壶 -->
+            <ellipse cx="200" cy="322" rx="62" ry="7" fill="#3B2A20" opacity=".06"></ellipse>
+            <rect x="140" y="236" width="120" height="82" rx="14" fill="url(#pourGlass)"
+                  stroke="#3B2A20" stroke-opacity=".2" stroke-width="1.4"></rect>
+            <g clip-path="url(#pourServerClip)">
+              <rect id="level" x="140" y="236" width="120" height="82" fill="url(#pourCoffee)"></rect>
+            </g>
+            <rect x="153" y="248" width="6" height="62" rx="3" fill="#FFFFFF" opacity=".5"></rect>
+            <path d="M262 256c17 3 19 24 5 30" fill="none" stroke="#3B2A20" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"></path>
+
+            <!-- 滴落 -->
+            <g id="drip">
+              <circle class="drop" cx="200" cy="238" r="2.4" fill="#A9713F"></circle>
+              <circle class="drop" cx="200" cy="238" r="1.7" fill="#C79A6B"></circle>
+            </g>
+          </svg>
+        </div>
+        <div class="pour__hud">
+          <div>
+            <div class="pour__timer" id="pourTimer">0:00</div>
+            <div class="pour__label" id="pourPhase">准备 · 水温 90°C</div>
+          </div>
+          <div class="pour__right">
+            <div class="pour__grams">注水 <span id="pourGrams">0</span> g</div>
+            <button class="pour__btn" type="button" id="pourToggle" aria-pressed="false">
+              <svg id="pourIconPlay" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 3.4v9.2L13 8 5 3.4Z" fill="currentColor"></path></svg>
+              <svg id="pourIconPause" viewBox="0 0 16 16" fill="none" aria-hidden="true" hidden><path d="M5 3.5h2v9H5zM9 3.5h2v9H9z" fill="currentColor"></path></svg>
+              <span id="pourBtnText">播放演示</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="brew-bottom">
+      <!-- 参数小助手 -->
+      <div class="panel">
+        <div class="param__top">
+          <div>
+            <h3 class="panel__title">参数小助手</h3>
+            <p class="panel__hint" style="margin-top:7px">选一个烘焙度，下面三个数字会跟着变</p>
+          </div>
+          <div class="roast-switch" id="roastSwitch" role="radiogroup" aria-label="选择烘焙度">
+            <button type="button" role="radio" aria-checked="true" class="is-active" data-roast="light">浅烘</button>
+            <button type="button" role="radio" aria-checked="false" data-roast="medium">中烘</button>
+            <button type="button" role="radio" aria-checked="false" data-roast="dark">深烘</button>
+          </div>
+        </div>
+
+        <div class="param-grid">
+          <div class="param-item"><span>水温</span><b><span data-temp>92</span><em>°C</em></b></div>
+          <div class="param-item"><span>粉水比</span><b><span data-ratio>1:16</span></b></div>
+          <div class="param-item"><span>研磨</span><b><span data-grind>中细</span></b></div>
+          <div class="param-item"><span>15g 粉 · 总水量</span><b><span data-water>240</span><em>g</em></b></div>
+        </div>
+
+        <div class="param-tip" id="paramTip">
+          浅烘的豆子结构紧，需要更热的水把味道「请」出来；磨得细一点，风味更清楚，也更容易翻车。
+        </div>
+
+        <div class="param__cup" id="paramCup" data-roast="light" style="margin-top:18px">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M7 11h16v7a8 8 0 0 1-8 8h0a8 8 0 0 1-8-8v-7Z" fill="currentColor"></path>
+            <path d="M23 13h2a4 4 0 0 1 0 8h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            <path d="M10 6.5c0-1.4 1.4-1.4 1.4-2.8M15 6.5c0-1.4 1.4-1.4 1.4-2.8M20 6.5c0-1.4 1.4-1.4 1.4-2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".65"></path>
+          </svg>
+          <span id="paramCupLabel">浅烘 · 中细研磨</span>
+        </div>
+      </div>
+
+      <!-- 翻车补救 -->
+      <div class="panel">
+        <div class="panel__head">
+          <h3 class="panel__title">翻车补救</h3>
+          <span class="panel__hint">按症状找原因</span>
+        </div>
+        <div class="acc" id="acc">
+          <div class="acc__item">
+            <button class="acc__btn" type="button" aria-expanded="false">
+              <span class="acc__q">酸得像柠檬水，舌头还发紧</span>
+              <span class="acc__icon" aria-hidden="true"></span>
+            </button>
+            <div class="acc__body">
+              <div class="acc__inner">
+                <span class="symptom">典型：萃取不足</span>
+                水温和时间都不够，酸味先跑出来了。下一杯：水温 <b>再加 2°C</b>，研磨 <b>细一档</b>，注水慢一点。
+              </div>
+            </div>
+          </div>
+          <div class="acc__item">
+            <button class="acc__btn" type="button" aria-expanded="false">
+              <span class="acc__q">苦、涩，喝完喉咙发干</span>
+              <span class="acc__icon" aria-hidden="true"></span>
+            </button>
+            <div class="acc__body">
+              <div class="acc__inner">
+                <span class="symptom">典型：萃取过度</span>
+                苦味和涩感被一起拖出来了。下一杯：水温 <b>降 2°C</b>，研磨 <b>粗一档</b>，总时长控制在 <b>2:15</b> 以内。
+              </div>
+            </div>
+          </div>
+          <div class="acc__item">
+            <button class="acc__btn" type="button" aria-expanded="false">
+              <span class="acc__q">味道淡，像在喝热水</span>
+              <span class="acc__icon" aria-hidden="true"></span>
+            </button>
+            <div class="acc__body">
+              <div class="acc__inner">
+                <span class="symptom">典型：粉太少 / 水太多</span>
+                先确认是 <b>15g 粉配 225g 水</b>。粉层太浅时，加粉比加时间有用——加时间只会把苦味也一起煮出来。
+              </div>
+            </div>
+          </div>
+          <div class="acc__item">
+            <button class="acc__btn" type="button" aria-expanded="false">
+              <span class="acc__q">有纸味、霉味，或者一股怪味</span>
+              <span class="acc__icon" aria-hidden="true"></span>
+            </button>
+            <div class="acc__body">
+              <div class="acc__inner">
+                <span class="symptom">典型：器具或豆子的问题</span>
+                滤纸有没有用热水冲过？滤杯有没有洗干净？豆子开袋多久了？<b>开袋 2–4 周</b>内是最好喝的时候。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 03 风味地图 ============================== -->
+<section class="section section--tint" id="flavor">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="section__num">03</div>
+      <div>
+        <p class="eyebrow">Flavor · 风味地图</p>
+        <h2 class="section__title">先说喜欢什么，再说买什么</h2>
+        <p class="section__desc">
+          咖啡的味道可以粗略拆成甜、酸、苦三个方向。把圆点拖到你想要的位置，
+          <em>下面会告诉你该去试哪一种豆子</em>——不用记产区名，记住自己的口味就够了。
+        </p>
+      </div>
+    </div>
+
+    <div class="flavor">
+      <div class="panel">
+        <div class="panel__head">
+          <h3 class="panel__title">酸甜苦三角</h3>
+          <span class="panel__hint">拖动圆点 · 或拉动滑块</span>
+        </div>
+        <div class="tri-wrap">
+          <svg class="tri" id="tri" viewBox="0 0 420 356" role="application" aria-label="酸甜苦三角：拖动圆点调整口味偏好">
+            <defs>
+              <linearGradient id="triFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F7EBD9"></stop>
+                <stop offset="52%" stop-color="#EFDCC2"></stop>
+                <stop offset="100%" stop-color="#E6CBA9"></stop>
+              </linearGradient>
+            </defs>
+            <path class="tri__area" d="M210 44 52 318 368 318Z" fill="url(#triFill)"
+                  stroke="rgba(59,42,32,.14)" stroke-width="1.4" stroke-linejoin="round"></path>
+            <g class="tri__grid">
+              <line x1="210" y1="44" x2="210" y2="318"></line>
+              <line x1="52" y1="318" x2="289" y2="181"></line>
+              <line x1="368" y1="318" x2="131" y2="181"></line>
+            </g>
+            <text class="tri__label" x="210" y="28" text-anchor="middle">甜</text>
+            <text class="tri__label" x="34" y="336" text-anchor="middle">酸</text>
+            <text class="tri__label" x="386" y="336" text-anchor="middle">苦</text>
+            <text class="tri__label-en" x="210" y="64" text-anchor="middle">SWEET</text>
+            <text class="tri__label-en" x="72" y="308" text-anchor="middle">SOUR</text>
+            <text class="tri__label-en" x="348" y="308" text-anchor="middle">BITTER</text>
+            <circle class="tri__point-halo" id="triHalo" cx="210" cy="196" r="22"></circle>
+            <circle class="tri__point" id="triPoint" cx="210" cy="196" r="9"></circle>
+          </svg>
+        </div>
+        <div class="sliders">
+          <div class="slider">
+            <label for="wSweet">甜</label>
+            <input id="wSweet" type="range" min="0" max="100" value="34" aria-label="甜度偏好">
+            <output id="oSweet" for="wSweet">34</output>
+          </div>
+          <div class="slider">
+            <label for="wSour">酸</label>
+            <input id="wSour" type="range" min="0" max="100" value="40" aria-label="酸度偏好">
+            <output id="oSour" for="wSour">40</output>
+          </div>
+          <div class="slider">
+            <label for="wBitter">苦</label>
+            <input id="wBitter" type="range" min="0" max="100" value="26" aria-label="苦度偏好">
+            <output id="oBitter" for="wBitter">26</output>
+          </div>
+        </div>
+        <p class="param-tip" style="margin-top:20px">
+          三角不是考试。它只回答一个问题：<b>下一包豆子，往哪个方向试？</b>
+        </p>
+      </div>
+
+      <div class="panel result" id="flavorResult" aria-live="polite">
+        <p class="result__tag">为你推荐</p>
+        <h3 class="result__name" id="resultName">耶加雪菲 · 水洗</h3>
+        <p class="result__desc" id="resultDesc">
+          花香先到，然后是柑橘和柠檬皮，凉下来像一杯淡红茶。适合第一次喝手冲的人——它足够清楚，让你知道自己喝到的到底是什么。
+        </p>
+        <ul class="chips" id="resultChips">
+          <li>柑橘</li><li>白花</li><li>红茶</li>
+        </ul>
+        <dl class="result__meta">
+          <div><dt>烘焙度</dt><dd id="resultRoast">浅烘</dd></div>
+          <div><dt>建议水温</dt><dd id="resultTemp">92°C</dd></div>
+          <div><dt>粉水比</dt><dd id="resultRatio">1:16</dd></div>
+        </dl>
+        <p class="result__tip"><b>冲泡提示</b><span id="resultTip">92°C、1:16 起手。前段注水慢一点，酸会更干净；觉得太尖锐，下次把研磨调细半档。</span></p>
+        <div class="result__actions">
+          <a href="#brew">照着冲一杯 →</a>
+          <a href="#log">冲完记一笔 →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="subhead reveal">
+      <p class="eyebrow">Scene · 场景推荐</p>
+      <h3 class="subhead__title">按你的处境选，而不是按价格选</h3>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="tabs" id="sceneTabs" role="tablist" aria-label="场景切换">
+          <button type="button" role="tab" class="is-active" data-tab="dorm" aria-selected="true">宿舍 · 8 分钟</button>
+          <button type="button" role="tab" data-tab="lib" aria-selected="false">图书馆 · 前一晚</button>
+          <button type="button" role="tab" data-tab="weekend" aria-selected="false">周末 · 慢慢来</button>
+        </div>
+
+        <div class="tab-panel is-active" data-panel="dorm">
+          <div class="scene">
+            <div class="scene__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M4 10h13v5.5A5.5 5.5 0 0 1 11.5 21h0A5.5 5.5 0 0 1 6 15.5V10Z" stroke="currentColor" stroke-width="1.6"></path>
+                <path d="M17 11.5h1.5a3 3 0 0 1 0 6H17M6.5 6.5V4M10.5 6.5V4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <div>
+              <h4 class="scene__title">挂耳包 + 保温杯，就够开始</h4>
+              <p class="scene__desc">
+                烧水壶烧开，开盖晾 30 秒。挂耳包挂在杯口，先倒 30ml 浸湿等 30 秒，再分两次注到 150ml。
+                不占地方、不用洗滤杯，一杯的成本约 3 块钱。
+              </p>
+              <div class="scene__list"><span>挂耳包 ¥3/袋</span><span>不用秤</span><span>约 5 分钟</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="lib">
+          <div class="scene">
+            <div class="scene__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
+                <path d="M17 8h1a2 2 0 0 1 0 4h-1M8 8h5M8 11h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <div>
+              <h4 class="scene__title">前一晚冷萃，第二天装进保温杯</h4>
+              <p class="scene__desc">
+                15g 粗研磨粉 + 120g 冷水，拧紧盖子放进冰箱，睡一觉，第二天滤掉粉渣。
+                浓度偏高，喝的时候兑冰块或水，一杯能撑一整个下午的图书馆。
+              </p>
+              <div class="scene__list"><span>粗研磨</span><span>冰箱 10–12 小时</span><span>可兑水 1:1</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" data-panel="weekend">
+          <div class="scene">
+            <div class="scene__icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"></circle>
+                <path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <div>
+              <h4 class="scene__title">慢慢来：一杯手冲，一支豆子的两次尝试</h4>
+              <p class="scene__desc">
+                周末有空，就把同一支豆子冲两次：第一次按标准参数，第二次只改研磨度。
+                并排喝，你会第一次清楚地说出"细的那杯更甜，但尾段有点涩"。
+              </p>
+              <div class="scene__list"><span>15g / 225g</span><span>只改一个变量</span><span>对比着喝</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h3 class="panel__title">避坑清单</h3>
+          <span class="panel__hint">点一下，标记已避开</span>
+        </div>
+        <div class="pitfall__count">
+          <span>已避开 <b id="pitCount">0</b> / 5 个坑</span>
+          <span>宿舍党最容易踩的五个</span>
+        </div>
+        <div class="pitfalls" id="pitfalls">
+          <label class="pitfall">
+            <input type="checkbox" value="grinder">
+            <span class="pitfall__text">买 9.9 包邮的手摇磨——磨不均匀，比不磨更糟</span>
+          </label>
+          <label class="pitfall">
+            <input type="checkbox" value="price">
+            <span class="pitfall__text">只挑最贵的豆子——浅烘不等于高级，先知道自己喜欢什么</span>
+          </label>
+          <label class="pitfall">
+            <input type="checkbox" value="water">
+            <span class="pitfall__text">用饮水机的"热水"——温度不够，闷蒸根本鼓不起来</span>
+          </label>
+          <label class="pitfall">
+            <input type="checkbox" value="fridge">
+            <span class="pitfall__text">把豆子放冰箱冷藏——反复进出结露，氧化得更快</span>
+          </label>
+          <label class="pitfall">
+            <input type="checkbox" value="bulk">
+            <span class="pitfall__text">一次囤 500g——开袋后 2–4 周最好喝，喝不完就是浪费</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== 04 咖啡手账 ============================== -->
+<section class="section" id="log">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div class="section__num">04</div>
+      <div>
+        <p class="eyebrow">Log · 我的咖啡手账</p>
+        <h2 class="section__title">喝完写一句，比记参数更有用</h2>
+        <p class="section__desc">
+          "太酸了"、"比上次好喝"、"像烤红薯"——这些都没关系。手账的意义不是记录完美的一杯，
+          <em>而是让你下一次知道该改哪个数字</em>。
+        </p>
+      </div>
+    </div>
+
+    <div class="log-grid">
+      <div class="panel">
+        <div class="panel__head">
+          <h3 class="panel__title">记一杯</h3>
+          <span class="panel__hint">只存在你自己的浏览器里</span>
+        </div>
+        <form class="form" id="logForm" novalidate>
+          <div class="quickfill">
+            <span class="quickfill__label">按烘焙度填入</span>
+            <button type="button" class="qf" data-fill="light">浅烘 · 1:16</button>
+            <button type="button" class="qf" data-fill="medium">中烘 · 1:15</button>
+            <button type="button" class="qf" data-fill="dark">深烘 · 1:14</button>
+          </div>
+          <div class="field">
+            <label for="fBean">豆子</label>
+            <input id="fBean" name="bean" type="text" maxlength="40" placeholder="例：耶加雪菲 · 水洗 · 浅烘" autocomplete="off" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="fRatio">粉水比</label>
+              <input id="fRatio" name="ratio" type="text" maxlength="10" value="1:15" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="fTime">总时长</label>
+              <input id="fTime" name="time" type="text" maxlength="10" value="2:15" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="fFeel">感受</label>
+            <textarea id="fFeel" name="feeling" rows="3" maxlength="120" placeholder="例：柑橘酸明显，尾段像红茶，下次试试磨粗一点"></textarea>
+          </div>
+          <div class="form__foot">
+            <p class="form__note">数据留在本机 localStorage，换浏览器或清缓存就没了。</p>
+            <button class="btn btn--solid btn--sm" type="submit">
+              存进手账
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.5 8h10M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="log-stats">
+          <div><b id="statCount">0</b><span>杯已记录</span></div>
+          <div><b id="statRatio">—</b><span>最近一杯的粉水比</span></div>
+          <div><b id="statTime">—</b><span>最近一杯的时长</span></div>
+        </div>
+
+        <ul class="log-list" id="logList"></ul>
+
+        <div class="log-empty" id="logEmpty">
+          <b>还没有记录</b>
+          冲完第一杯，回来写一句"太酸了"也算记录。
+        </div>
+
+        <div class="samples" id="samples">
+          <p class="samples__label">示例 · 别人是这么记的</p>
+          <div class="sample-cycle" id="sampleCycle">
+            <div class="sample-slide is-active">
+              <p class="bean">耶加雪菲 · 水洗<small>1:16 · 2:10</small></p>
+              <p>花香冲上来，入口像柑橘汽水，凉下来有红茶的单宁感。第一次喝出"层次"这个词。</p>
+            </div>
+            <div class="sample-slide">
+              <p class="bean">巴西喜拉多 · 日晒<small>1:15 · 1:55</small></p>
+              <p>焦糖和榛子味很直白，几乎不用想。苦味收得很干净，适合当早饭的固定搭配。</p>
+            </div>
+            <div class="sample-slide">
+              <p class="bean">曼特宁 · 深烘<small>1:14 · 2:25</small></p>
+              <p>黑巧、木头，还有一点点草本的回甘。配牛奶可能更合适，纯饮对我来说有点重。</p>
+            </div>
+          </div>
+          <div class="samples__dots" id="sampleDots"></div>
+        </div>
+
+        <div class="achievement" id="achievement" hidden>
+          <div class="achievement__ring">03</div>
+          <div>
+            <p class="achievement__title">解锁徽章 · 三次手冲</p>
+            <p class="achievement__sub">从"照着做"到"开始有感觉"，第三杯通常是个分水岭。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============================== 页脚 ============================== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <p class="eyebrow">About · 项目说明</p>
+        <h3 style="margin-top:12px">动效服务于理解，而不是炫技</h3>
+        <p class="footer__note">
+          动效只用于引导视线与表达状态：统一 200–500ms、ease-out，随系统"减少动态效果"自动降级。
+          四个栏目按 Vue 3 组件思路拆解，本页为单个 HTML 文件，可离线打开。
+        </p>
+        <div class="stack">
+          <span>单文件 HTML / CSS / JS</span>
+          <span>Vue 3 组件思路</span>
+          <span>200–500ms · ease-out</span>
+          <span>reduced-motion 降级</span>
+          <span>localStorage 手账</span>
+        </div>
+      </div>
+      <div class="footer__links">
+        <p class="eyebrow">Index</p>
+        <a href="#culture">01 · 咖啡文化速览</a>
+        <a href="#brew">02 · 手冲入门</a>
+        <a href="#flavor">03 · 风味地图</a>
+        <a href="#log">04 · 我的咖啡手账</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 手冲手账 · 课程作业，非商业用途</span>
+      <a class="footer__top" href="#home">回到顶部
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 13V3M4 6.5 8 2.5l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 小工具 ---------- */
+  var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
+  var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
+  var clamp = function (v, min, max) { return Math.min(max, Math.max(min, v)); };
+  var easeOutCubic = function (p) { return 1 - Math.pow(1 - p, 3); };
+  var easeInOut = function (p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
+  var lerp = function (a, b, p) { return a + (b - a) * p; };
+  var reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduced = reducedQuery.matches;
+  reducedQuery.addEventListener('change', function (e) { reduced = e.matches; });
+
+  var toastEl = $('#toast');
+  var toastTimer = 0;
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-show'); }, 2400);
+  }
+
+  var rafMap = new WeakMap();
+  function countUp(el, target, dur) {
+    if (!el) return;
+    dur = dur || 520;
+    if (reduced) { el.textContent = target; return; }
+    var from = parseFloat(el.textContent) || 0;
+    if (from === target) return;
+    var prev = rafMap.get(el);
+    if (prev) cancelAnimationFrame(prev);
+    var t0 = performance.now();
+    function tick(t) {
+      var p = clamp((t - t0) / dur, 0, 1);
+      el.textContent = Math.round(lerp(from, target, easeOutCubic(p)));
+      if (p < 1) rafMap.set(el, requestAnimationFrame(tick));
+    }
+    rafMap.set(el, requestAnimationFrame(tick));
+  }
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return m + ':' + (s < 10 ? '0' + s : s);
+  }
+
+  /* ---------- 1. 首屏入场 ---------- */
+  var enterItems = $$('[data-enter]');
+  requestAnimationFrame(function () {
+    enterItems.forEach(function (el, i) {
+      setTimeout(function () { el.classList.add('is-in'); }, reduced ? 0 : 90 * i);
+    });
+  });
+
+  /* ---------- 2. 滚动进度 + 顶栏状态 ---------- */
+  var bar = $('#progressBar');
+  var topbar = $('#topbar');
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var p = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
+      if (bar) bar.style.width = (p * 100).toFixed(2) + '%';
+      if (topbar) topbar.classList.toggle('is-stuck', window.scrollY > 12);
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- 3. 滚动点亮的导航 ---------- */
+  var navLinks = $$('#nav a');
+  var sections = $$('main section[id]');
+  if ('IntersectionObserver' in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var id = entry.target.id;
+        navLinks.forEach(function (a) {
+          a.classList.toggle('is-active', a.getAttribute('href') === '#' + id);
+        });
+      });
+    }, { rootMargin: '-42% 0px -52% 0px', threshold: 0 });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  /* ---------- 4. 滚动入场 ---------- */
+  var reveals = $$('.reveal');
+  if ('IntersectionObserver' in window && !reduced) {
+    var revealIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          revealIO.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    reveals.forEach(function (el) { revealIO.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('is-in'); });
+  }
+  /* 首屏/打印兜底：进入过视口的元素直接显示，避免观察器未及时回调 */
+  window.addEventListener('load', function () {
+    var vh = window.innerHeight;
+    reveals.forEach(function (el) {
+      if (el.classList.contains('is-in')) return;
+      if (el.getBoundingClientRect().top < vh * 1.1) el.classList.add('is-in');
+    });
+  });
+
+  /* ---------- 5. 文化时间线 ---------- */
+  var tlItems = $$('.tl');
+  if ('IntersectionObserver' in window && tlItems.length) {
+    var tlIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-lit');
+          tlIO.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -18% 0px', threshold: 0.25 });
+    tlItems.forEach(function (el) { tlIO.observe(el); });
+  } else {
+    tlItems.forEach(function (el) { el.classList.add('is-lit'); });
+  }
+
+  function closeTimeline(except) {
+    $$('.tl.is-open').forEach(function (other) {
+      if (other === except) return;
+      other.classList.remove('is-open');
+      var b = $('.tl__head', other);
+      var body = $('.tl__body', other);
+      if (b) b.setAttribute('aria-expanded', 'false');
+      if (body) body.style.maxHeight = '0px';
+    });
+  }
+
+  tlItems.forEach(function (tl) {
+    var btn = $('.tl__head', tl);
+    var body = $('.tl__body', tl);
+    if (!btn || !body) return;
+    btn.addEventListener('click', function () {
+      var isOpen = tl.classList.contains('is-open');
+      closeTimeline(tl);
+      if (isOpen) {
+        tl.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+        body.style.maxHeight = '0px';
+      } else {
+        tl.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+        body.style.maxHeight = body.scrollHeight + 'px';
+        tl.classList.add('is-lit');
+      }
+    });
+  });
+
+  window.addEventListener('resize', function () {
+    $$('.tl.is-open').forEach(function (tl) {
+      var body = $('.tl__body', tl);
+      if (body) body.style.maxHeight = body.scrollHeight + 'px';
+    });
+    $$('.acc__item.is-open').forEach(function (item) {
+      var body = $('.acc__body', item);
+      if (body) body.style.maxHeight = body.scrollHeight + 'px';
+    });
+  });
+
+  /* ---------- 6. 冷知识翻卡 ---------- */
+  $$('.flip').forEach(function (card) {
+    card.addEventListener('click', function () {
+      var open = card.classList.toggle('is-open');
+      card.setAttribute('aria-pressed', String(open));
+    });
+  });
+
+  /* ---------- 7. 分步教程 ---------- */
+  var steps = [
+    {
+      title: '备好三样东西',
+      text: '15g 粉（约三平勺），225g 水（约一大杯），一只滤杯加一张滤纸。没有秤就用量勺，没有温度计就把水烧开、开盖晾 30 秒。',
+      meta: [['粉量', '15g'], ['总水量', '225g'], ['水温', '≈90°C']],
+      note: '没有温度计也能估：水烧开后开盖晾 30 秒，大约就是 90°C。'
+    },
+    {
+      title: '折纸，顺便温杯',
+      text: '滤纸沿缝折一下再放进去，热水绕圈冲一遍：既去掉纸浆味，又把滤杯、杯子都烫热。这一步别省，冷杯会让咖啡凉得太快。',
+      meta: [['动作', '折 + 冲'], ['用时', '30 秒'], ['目的', '去纸味 / 温杯']],
+      note: '滤纸一定要冲。不冲的话，纸浆味会盖掉豆子最漂亮的那点花香。'
+    },
+    {
+      title: '闷蒸 30 秒',
+      text: '从中心向外绕小圈，注水 <b>30g</b>，让所有粉都湿到。粉层会鼓起、冒小泡——那是二氧化碳在跑出来，也是「新鲜」的信号。',
+      meta: [['注水', '30g'], ['等待', '30 秒'], ['状态', '粉层鼓起']],
+      note: '粉层不鼓？多半是豆子放太久，或水温不够——不一定是手法的问题。'
+    },
+    {
+      title: '分段注水，到 225g',
+      text: '分 2–3 次注水，每次等水位将落未落时接上。水位别高过滤杯口，总时长控制在 <b>2:00–2:30</b>。水壶要稳，粉层被冲塌了就不好喝了。',
+      meta: [['次数', '2–3 次'], ['总量', '225g'], ['总时长', '2:00–2:30']],
+      note: '水流细而稳，比冲得快更重要；粉层一塌，味道就浑。'
+    },
+    {
+      title: '收尾，摇匀再喝',
+      text: '移开滤杯，轻轻转两圈让浓度均匀。趁热喝第一口，等它凉一点再喝一口——温度不同，味道会变，这也是手冲有意思的地方。',
+      meta: [['动作', '摇匀'], ['第一口', '趁热'], ['第二口', '等 2 分钟']],
+      note: '先别急着加糖。第二口，才是这杯咖啡真正的样子。'
+    }
+  ];
+  var stepHost = $('#stepHost');
+  var stepDots = $('#stepDots');
+  var stepProgress = $('#stepProgress');
+  var stepCount = $('#stepCount');
+  var stepPrev = $('#stepPrev');
+  var stepNext = $('#stepNext');
+  var stepIndex = 0;
+  var stepTimer = 0;
+
+  function stepHTML(i) {
+    var s = steps[i];
+    return '<div class="step-card__num">STEP 0' + (i + 1) + ' / 0' + steps.length + '</div>' +
+      '<h4 class="step-card__title">' + s.title + '</h4>' +
+      '<p class="step-card__text">' + s.text + '</p>' +
+      '<dl class="step-meta">' + s.meta.map(function (m) {
+        return '<div><dt>' + m[0] + '</dt><dd>' + m[1] + '</dd></div>';
+      }).join('') + '</dl>' +
+      (s.note ? '<p class="step-card__note"><b>小提示</b>' + s.note + '</p>' : '');
+  }
+
+  function paintStepUI() {
+    if (stepProgress) stepProgress.style.width = ((stepIndex + 1) / steps.length * 100) + '%';
+    if (stepCount) stepCount.textContent = '第 ' + (stepIndex + 1) + ' / ' + steps.length + ' 步';
+    if (stepDots) {
+      $$('button', stepDots).forEach(function (dot, i) {
+        dot.classList.toggle('is-active', i === stepIndex);
+        dot.setAttribute('aria-current', i === stepIndex ? 'step' : 'false');
+      });
+    }
+    if (stepPrev) stepPrev.disabled = stepIndex === 0;
+    if (stepNext) stepNext.disabled = stepIndex === steps.length - 1;
+  }
+
+  function showStep(i, dir) {
+    if (!stepHost || i < 0 || i >= steps.length || i === stepIndex) return;
+    stepIndex = i;
+    var card = $('.step-card', stepHost);
+    var apply = function () {
+      if (card) {
+        card.innerHTML = stepHTML(i);
+        card.style.transition = 'none';
+        card.style.opacity = '0';
+        card.style.transform = 'translateX(' + (dir > 0 ? 26 : -26) + 'px)';
+        void card.offsetWidth;
+        card.style.transition = 'opacity 380ms cubic-bezier(.22,.61,.36,1), transform 460ms cubic-bezier(.22,.61,.36,1)';
+        card.style.opacity = '1';
+        card.style.transform = 'none';
+      }
+    };
+    if (!card || reduced) {
+      if (card) { card.innerHTML = stepHTML(i); card.style.opacity = '1'; card.style.transform = 'none'; }
+    } else {
+      card.style.transition = 'opacity 180ms ease-out, transform 220ms ease-out';
+      card.style.opacity = '0';
+      card.style.transform = 'translateX(' + (dir > 0 ? -20 : 20) + 'px)';
+      clearTimeout(stepTimer);
+      stepTimer = setTimeout(apply, 190);
+    }
+    paintStepUI();
+  }
+
+  if (stepHost) {
+    steps.forEach(function (_, i) {
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', '跳到第 ' + (i + 1) + ' 步');
+      dot.addEventListener('click', function () { showStep(i, i > stepIndex ? 1 : -1); });
+      stepDots.appendChild(dot);
+    });
+    var first = document.createElement('div');
+    first.className = 'step-card';
+    first.innerHTML = stepHTML(0);
+    stepHost.appendChild(first);
+    paintStepUI();
+
+    if (stepNext) stepNext.addEventListener('click', function () { showStep(stepIndex + 1, 1); });
+    if (stepPrev) stepPrev.addEventListener('click', function () { showStep(stepIndex - 1, -1); });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      var tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      var box = $('#brew').getBoundingClientRect();
+      if (box.bottom < 120 || box.top > window.innerHeight - 120) return;
+      if (e.key === 'ArrowRight') showStep(stepIndex + 1, 1);
+      else showStep(stepIndex - 1, -1);
+      e.preventDefault();
+    });
+  }
+
+  /* ---------- 8. 注水演示 ---------- */
+  var pourSvg = $('#pourSvg');
+  var pourTimerEl = $('#pourTimer');
+  var pourGramsEl = $('#pourGrams');
+  var pourPhaseEl = $('#pourPhase');
+  var pourBtn = $('#pourToggle');
+  var pourBtnText = $('#pourBtnText');
+  var pourIconPlay = $('#pourIconPlay');
+  var pourIconPause = $('#pourIconPause');
+  var phaseChips = $$('#phaseChips .phase-chip');
+  var pourBed = $('#bed');
+  var pourLevel = $('#level');
+  var POUR_TOTAL = 9.2;
+
+  var pour = { t: 0, playing: false, raf: 0, last: 0 };
+
+  function pourGramsAt(t) {
+    if (t < 0.35) return 0;
+    if (t < 2.1) return lerp(0, 30, easeInOut((t - 0.35) / 1.75));
+    if (t < 3.4) return 30;
+    if (t < 8.0) return lerp(30, 225, easeInOut((t - 3.4) / 4.6));
+    return 225;
+  }
+  function pourBedAt(t) {
+    if (t < 0.6) return 1;
+    if (t < 2.8) return lerp(1, 1.52, easeOutCubic((t - 0.6) / 2.2));
+    if (t < 6.4) return lerp(1.52, 1.18, easeInOut((t - 2.8) / 3.6));
+    return 1.18;
+  }
+  function pourLevelAt(t) {
+    if (t < 4.4) return 0.02;
+    if (t < 9.0) return lerp(0.02, 1, easeInOut((t - 4.4) / 4.6));
+    return 1;
+  }
+  function pourPhaseAt(t) {
+    if (t < 0.15) return { key: 'ready', label: '准备 · 水温 90°C，粉已就位' };
+    if (t < 3.3) return { key: 'bloom', label: '闷蒸 · 30g 水唤醒粉层' };
+    if (t < 8.2) return { key: 'pour', label: '分段注水 · 分 2–3 次到 225g' };
+    return { key: 'done', label: '完成 · 一杯手冲到手' };
+  }
+  function pourFlowing(t) {
+    return (t > 0.3 && t < 2.3) || (t > 3.3 && t < 8.0);
+  }
+
+  function paintPour(t) {
+    var grams = pourGramsAt(t);
+    var phase = pourPhaseAt(t);
+    if (pourGramsEl) pourGramsEl.textContent = Math.round(grams);
+    if (pourTimerEl) pourTimerEl.textContent = fmtClock(t / POUR_TOTAL * 120);
+    if (pourPhaseEl) pourPhaseEl.textContent = phase.label;
+    if (pourBed) pourBed.style.transform = 'scaleY(' + pourBedAt(t).toFixed(3) + ')';
+    if (pourLevel) pourLevel.style.transform = 'scaleY(' + pourLevelAt(t).toFixed(3) + ')';
+    if (pourSvg) {
+      var flowing = pourFlowing(t);
+      pourSvg.classList.toggle('is-pouring', flowing);
+      pourSvg.classList.toggle('is-tilted', t > 0.2 && t < 8.1);
+    }
+    phaseChips.forEach(function (chip) {
+      var key = chip.getAttribute('data-phase');
+      chip.classList.toggle('is-active', key === phase.key);
+      chip.classList.toggle('is-done', key !== phase.key &&
+        ((key === 'bloom' && phase.key !== 'bloom') || (key === 'pour' && phase.key === 'done')));
+    });
+    var isPlaying = pour.playing;
+    if (pourIconPlay) pourIconPlay.hidden = isPlaying;
+    if (pourIconPause) pourIconPause.hidden = !isPlaying;
+    if (pourBtnText) pourBtnText.textContent = isPlaying ? '暂停' : (t >= POUR_TOTAL - 0.01 ? '再播一次' : (t > 0 ? '继续播放' : '播放演示'));
+    if (pourBtn) pourBtn.setAttribute('aria-pressed', String(isPlaying));
+  }
+
+  var pourLast = 0;
+  function pourLoop(now) {
+    if (!pour.playing) return;
+    var dt = Math.min(0.05, (now - (pourLast || now)) / 1000);
+    pourLast = now;
+    pour.t += dt;
+    if (pour.t >= POUR_TOTAL) {
+      pour.t = POUR_TOTAL;
+      paintPour(pour.t);
+      pour.playing = false;
+      pourLast = 0;
+      return;
+    }
+    paintPour(pour.t);
+    pour.raf = requestAnimationFrame(pourLoop);
+  }
+
+  function pourPlay() {
+    if (pour.playing) {
+      pour.playing = false;
+      cancelAnimationFrame(pour.raf);
+      paintPour(pour.t);
+      return;
+    }
+    if (reduced) {
+      var marks = [0, 2.6, 6.2, POUR_TOTAL];
+      var next = marks.find(function (m) { return m > pour.t + 0.01; });
+      pour.t = typeof next === 'number' ? next : 0;
+      paintPour(pour.t);
+      return;
+    }
+    pour.t = pour.t >= POUR_TOTAL - 0.01 ? 0 : pour.t;
+    pour.playing = true;
+    pourLast = 0;
+    paintPour(pour.t);
+    pour.raf = requestAnimationFrame(pourLoop);
+  }
+
+  if (pourSvg) {
+    if (reduced) {
+      pour.t = 0;
+      paintPour(0);
+    } else {
+      paintPour(0);
+    }
+    if (pourBtn) pourBtn.addEventListener('click', pourPlay);
+  }
+
+  /* ---------- 9. 参数小助手 ---------- */
+  var ROAST_KEY = 'coffee.roast.v1';
+  var roastData = {
+    light: {
+      label: '浅烘', temp: 92, ratio: '1:16', water: 240, grind: '中细', cup: '浅烘 · 中细研磨',
+      tip: '浅烘的豆子结构紧，需要更热的水把味道「请」出来；磨得细一点，风味更清楚，也更容易翻车。'
+    },
+    medium: {
+      label: '中烘', temp: 90, ratio: '1:15', water: 225, grind: '中细偏粗', cup: '中烘 · 中细偏粗',
+      tip: '中烘最宽容：酸甜苦比较均衡，90°C、1:15 顺手就能出一杯，适合当作日常的基准参数。'
+    },
+    dark: {
+      label: '深烘', temp: 88, ratio: '1:14', water: 210, grind: '中粗', cup: '深烘 · 中粗研磨',
+      tip: '深烘更容易出苦味，水温和时间都要往下压：88°C、1:14，先把苦味关住，再谈巧克力香。'
+    }
+  };
+  var roastSwitch = $('#roastSwitch');
+  var tempEl = $('[data-temp]');
+  var ratioEl = $('[data-ratio]');
+  var grindEl = $('[data-grind]');
+  var waterEl = $('[data-water]');
+  var tipEl = $('#paramTip');
+  var cupEl = $('#paramCup');
+  var cupLabel = $('#paramCupLabel');
+
+  function applyRoast(key, persist) {
+    var d = roastData[key];
+    if (!d) return;
+    if (tempEl) countUp(tempEl, d.temp, 560);
+    if (waterEl) countUp(waterEl, d.water, 560);
+    if (ratioEl) ratioEl.textContent = d.ratio;
+    if (grindEl) grindEl.textContent = d.grind;
+    if (cupEl) cupEl.setAttribute('data-roast', key);
+    if (cupLabel) cupLabel.textContent = d.cup;
+    if (tipEl) {
+      tipEl.style.transition = 'opacity 180ms ease-out';
+      tipEl.style.opacity = '0';
+      setTimeout(function () {
+        tipEl.textContent = d.tip;
+        tipEl.style.opacity = '1';
+      }, 180);
+    }
+    $$('button', roastSwitch).forEach(function (btn) {
+      var active = btn.getAttribute('data-roast') === key;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-checked', String(active));
+    });
+    if (persist) {
+      try { localStorage.setItem(ROAST_KEY, key); } catch (e) { /* ignore */ }
+    }
+  }
+
+  if (roastSwitch) {
+    roastSwitch.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-roast]');
+      if (!btn) return;
+      applyRoast(btn.getAttribute('data-roast'), true);
+    });
+    var savedRoast = null;
+    try { savedRoast = localStorage.getItem(ROAST_KEY); } catch (e) { /* ignore */ }
+    applyRoast(savedRoast && roastData[savedRoast] ? savedRoast : 'light', false);
+  }
+
+  /* ---------- 10. 翻车补救手风琴 ---------- */
+  var accItems = $$('#acc .acc__item');
+  accItems.forEach(function (item) {
+    var btn = $('.acc__btn', item);
+    var body = $('.acc__body', item);
+    if (!btn || !body) return;
+    btn.addEventListener('click', function () {
+      var open = item.classList.contains('is-open');
+      accItems.forEach(function (other) {
+        if (other === item) return;
+        other.classList.remove('is-open');
+        var ob = $('.acc__body', other);
+        var obtn = $('.acc__btn', other);
+        if (ob) ob.style.maxHeight = '0px';
+        if (obtn) obtn.setAttribute('aria-expanded', 'false');
+      });
+      if (open) {
+        item.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+        body.style.maxHeight = '0px';
+      } else {
+        item.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+        body.style.maxHeight = body.scrollHeight + 'px';
+      }
+    });
+  });
+
+  /* ---------- 11. 风味三角 ---------- */
+  var tri = $('#tri');
+  var triPoint = $('#triPoint');
+  var triHalo = $('#triHalo');
+  var rangeEls = {
+    sweet: $('#wSweet'),
+    sour: $('#wSour'),
+    bitter: $('#wBitter')
+  };
+  var outputEls = {
+    sweet: $('#oSweet'),
+    sour: $('#oSour'),
+    bitter: $('#oBitter')
+  };
+  var resultEl = $('#flavorResult');
+  var resultName = $('#resultName');
+  var resultDesc = $('#resultDesc');
+  var resultChips = $('#resultChips');
+  var resultRoast = $('#resultRoast');
+  var resultTemp = $('#resultTemp');
+  var resultRatio = $('#resultRatio');
+  var resultTip = $('#resultTip');
+
+  var V = { sweet: { x: 210, y: 44 }, sour: { x: 52, y: 318 }, bitter: { x: 368, y: 318 } };
+  var weights = { sweet: 34, sour: 40, bitter: 26 };
+  var results = {
+    sour: {
+      name: '耶加雪菲 · 水洗',
+      desc: '花香先到，然后是柑橘和柠檬皮，凉下来像一杯淡红茶。酸是它的主角，但干净的酸不会让人皱眉——第一次喝手冲，从它开始最不容易迷路。',
+      chips: ['柑橘', '白花', '红茶'],
+      roast: '浅烘', temp: '92°C', ratio: '1:16',
+      tip: '92°C、1:16 起手。前段注水慢一点，酸会更干净；觉得太尖锐，下次把研磨调细半档。'
+    },
+    sweet: {
+      name: '巴西喜拉多 · 日晒',
+      desc: '焦糖、烤榛子和一点牛奶巧克力的甜。它的好脾气在于：即使参数不太准，喝起来也不会难喝——适合刚开始、还不想被酸味劝退的人。',
+      chips: ['焦糖', '榛子', '可可'],
+      roast: '中烘', temp: '90°C', ratio: '1:15',
+      tip: '90°C、1:15 就很稳。想更甜可以把闷蒸延长到 40 秒，别急着加粉——甜是萃取出来的，不是买来的。'
+    },
+    bitter: {
+      name: '曼特宁 · 湿刨',
+      desc: '黑巧克力、雪松和草本的回甘，厚重、余味长。如果你习惯加奶，它比浅烘豆更扛得住牛奶；纯饮的话，建议把水温往下压一点。',
+      chips: ['黑巧', '木质', '草本'],
+      roast: '深烘', temp: '88°C', ratio: '1:14',
+      tip: '88°C、1:14，总时长压在 2:10 以内。深烘豆怕烫，水温一高就容易出涩味。'
+    },
+    balanced: {
+      name: '哥伦比亚 · 惠兰',
+      desc: '焦糖苹果、坚果，酸和苦都不抢戏。没有明显短板，最适合当每天早上的那一杯——稳定，是它最大的优点。',
+      chips: ['焦糖苹果', '坚果', '平衡'],
+      roast: '中烘', temp: '90°C', ratio: '1:15',
+      tip: '90°C、1:15，这组参数当基准最省事。先固定手法，再换豆子，你才分得清是豆子的差别还是手法的差别。'
+    }
+  };
+  var lastResultKey = 'sour';
+  var resultTimer = 0;
+
+  function resultKeyFor(w) {
+    var total = w.sweet + w.sour + w.bitter;
+    if (total <= 0) return 'balanced';
+    var s = w.sweet / total, o = w.sour / total, b = w.bitter / total;
+    var max = Math.max(s, o, b), min = Math.min(s, o, b);
+    if (max - min < 0.14) return 'balanced';
+    return max === s ? 'sweet' : (max === o ? 'sour' : 'bitter');
+  }
+
+  function paintResult(key) {
+    var d = results[key];
+    if (!d || !resultEl) return;
+    lastResultKey = key;
+    var apply = function () {
+      if (resultName) resultName.textContent = d.name;
+      if (resultDesc) resultDesc.textContent = d.desc;
+      if (resultChips) {
+        resultChips.innerHTML = d.chips.map(function (c) { return '<li>' + c + '</li>'; }).join('');
+      }
+      if (resultRoast) resultRoast.textContent = d.roast;
+      if (resultTemp) resultTemp.textContent = d.temp;
+      if (resultRatio) resultRatio.textContent = d.ratio;
+      if (resultTip) resultTip.textContent = d.tip;
+      resultEl.classList.remove('is-fading');
+    };
+    if (reduced) { apply(); return; }
+    resultEl.classList.add('is-fading');
+    clearTimeout(resultTimer);
+    resultTimer = setTimeout(apply, 190);
+  }
+
+  function pointFromWeights(w) {
+    var total = w.sweet + w.sour + w.bitter;
+    if (total <= 0) { total = 1; w = { sweet: 34, sour: 40, bitter: 26 }; total = 100; }
+    return {
+      x: (V.sweet.x * w.sweet + V.sour.x * w.sour + V.bitter.x * w.bitter) / total,
+      y: (V.sweet.y * w.sweet + V.sour.y * w.sour + V.bitter.y * w.bitter) / total
+    };
+  }
+
+  function barycentric(p) {
+    var A = V.sweet, B = V.sour, C = V.bitter;
+    var det = (B.y - C.y) * (A.x - C.x) + (C.x - B.x) * (A.y - C.y);
+    var l1 = ((B.y - C.y) * (p.x - C.x) + (C.x - B.x) * (p.y - C.y)) / det;
+    var l2 = ((C.y - A.y) * (p.x - C.x) + (A.x - C.x) * (p.y - C.y)) / det;
+    return { sweet: l1, sour: l2, bitter: 1 - l1 - l2 };
+  }
+
+  function closestPointOnSegment(p, a, b) {
+    var vx = b.x - a.x, vy = b.y - a.y;
+    var wx = p.x - a.x, wy = p.y - a.y;
+    var len2 = vx * vx + vy * vy || 1;
+    var t = clamp((wx * vx + wy * vy) / len2, 0, 1);
+    return { x: a.x + vx * t, y: a.y + vy * t, t: t };
+  }
+
+  function clampToTriangle(p) {
+    var b = barycentric(p);
+    if (b.sweet >= 0 && b.sour >= 0 && b.bitter >= 0) return p;
+    var edges = [
+      { a: V.sweet, b: V.sour, key: 'S' },
+      { a: V.sour, b: V.bitter, key: 'O' },
+      { a: V.bitter, b: V.sweet, key: 'B' }
+    ];
+    var best = null, bestD = Infinity;
+    edges.forEach(function (edge) {
+      var cp = closestPointOnSegment(p, edge.a, edge.b);
+      var d = (cp.x - p.x) * (cp.x - p.x) + (cp.y - p.y) * (cp.y - p.y);
+      if (d < bestD) { bestD = d; best = cp; }
+    });
+    return best || p;
+  }
+
+  function setPoint(p, syncSliders) {
+    if (triPoint) {
+      triPoint.setAttribute('cx', p.x.toFixed(2));
+      triPoint.setAttribute('cy', p.y.toFixed(2));
+    }
+    if (triHalo) {
+      triHalo.setAttribute('cx', p.x.toFixed(2));
+      triHalo.setAttribute('cy', p.y.toFixed(2));
+    }
+    if (syncSliders) {
+      var b = barycentric(p);
+      var vals = { sweet: b.sweet, sour: b.sour, bitter: b.bitter };
+      var sum = vals.sweet + vals.sour + vals.bitter || 1;
+      Object.keys(vals).forEach(function (k) {
+        vals[k] = Math.round(vals[k] / sum * 100);
+      });
+      var diff = 100 - (vals.sweet + vals.sour + vals.bitter);
+      vals[lastResultKey === 'balanced' ? 'sweet' : lastResultKey] += diff;
+      weights = {
+        sweet: clamp(vals.sweet, 0, 100),
+        sour: clamp(vals.sour, 0, 100),
+        bitter: clamp(vals.bitter, 0, 100)
+      };
+      Object.keys(rangeEls).forEach(function (k) {
+        if (rangeEls[k]) rangeEls[k].value = weights[k];
+        if (outputEls[k]) outputEls[k].textContent = weights[k];
+      });
+    }
+  }
+
+  function updateFromWeights() {
+    var p = pointFromWeights(weights);
+    setPoint(p, false);
+    var key = resultKeyFor(weights);
+    if (key !== lastResultKey) paintResult(key);
+  }
+
+  if (tri) {
+    var dragging = false;
+    var svgPoint = tri.createSVGPoint();
+
+    function eventPoint(evt) {
+      svgPoint.x = evt.clientX;
+      svgPoint.y = evt.clientY;
+      var m = tri.getScreenCTM();
+      if (!m) return null;
+      var p = svgPoint.matrixTransform(m.inverse());
+      return { x: p.x, y: p.y };
+    }
+
+    function onMove(evt) {
+      if (!dragging) return;
+      var p = eventPoint(evt);
+      if (!p) return;
+      var clamped = clampToTriangle(p);
+      setPoint(clamped, true);
+      var key = resultKeyFor(weights);
+      if (key !== lastResultKey) paintResult(key);
+    }
+
+    tri.addEventListener('pointerdown', function (evt) {
+      dragging = true;
+      tri.classList.add('is-dragging');
+      tri.setPointerCapture(evt.pointerId);
+      onMove(evt);
+    });
+    tri.addEventListener('pointermove', onMove);
+    tri.addEventListener('pointerup', function (evt) {
+      dragging = false;
+      tri.classList.remove('is-dragging');
+      if (tri.hasPointerCapture && tri.hasPointerCapture(evt.pointerId)) tri.releasePointerCapture(evt.pointerId);
+    });
+    tri.addEventListener('pointercancel', function () {
+      dragging = false;
+      tri.classList.remove('is-dragging');
+    });
+
+    Object.keys(rangeEls).forEach(function (k) {
+      var el = rangeEls[k];
+      if (!el) return;
+      el.addEventListener('input', function () {
+        weights[k] = clamp(parseInt(el.value, 10) || 0, 0, 100);
+        if (outputEls[k]) outputEls[k].textContent = weights[k];
+        updateFromWeights();
+      });
+    });
+
+    updateFromWeights();
+    setPoint(pointFromWeights(weights), false);
+  }
+
+  /* ---------- 12. 场景 Tab ---------- */
+  var sceneTabs = $('#sceneTabs');
+  if (sceneTabs) {
+    var tabButtons = $$('button[data-tab]', sceneTabs);
+    tabButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.getAttribute('data-tab');
+        tabButtons.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+        $$('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('is-active', panel.getAttribute('data-panel') === key);
+        });
+      });
+    });
+  }
+
+  /* ---------- 13. 避坑清单 ---------- */
+  var pitfalls = $('#pitfalls');
+  var pitCount = $('#pitCount');
+  function refreshPitfalls() {
+    if (!pitfalls) return;
+    var boxes = $$('input[type="checkbox"]', pitfalls);
+    var done = 0;
+    boxes.forEach(function (box) {
+      var label = box.closest('.pitfall');
+      var on = box.checked;
+      if (on) done++;
+      if (label) label.classList.toggle('is-done', on);
+    });
+    if (pitCount) pitCount.textContent = done;
+  }
+  if (pitfalls) {
+    pitfalls.addEventListener('change', refreshPitfalls);
+    refreshPitfalls();
+  }
+
+  /* ---------- 14. 咖啡手账 ---------- */
+  var LOG_KEY = 'coffee.brewlog.v1';
+  var BADGE_KEY = 'coffee.badge.v1';
+  var logForm = $('#logForm');
+  var logList = $('#logList');
+  var logEmpty = $('#logEmpty');
+  var statCount = $('#statCount');
+  var statRatio = $('#statRatio');
+  var statTime = $('#statTime');
+  var pillCount = $('#pillCount');
+  var achievement = $('#achievement');
+  var logs = [];
+
+  try {
+    var raw = localStorage.getItem(LOG_KEY);
+    logs = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(logs)) logs = [];
+  } catch (e) { logs = []; }
+
+  function persistLogs() {
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(logs)); } catch (e) { /* ignore */ }
+  }
+
+  function formatDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function makeCard(log) {
+    var li = document.createElement('li');
+    li.className = 'log-card';
+    li.dataset.id = log.id;
+
+    var top = document.createElement('div');
+    top.className = 'log-card__top';
+    var bean = document.createElement('span');
+    bean.className = 'log-card__bean';
+    bean.textContent = log.bean;
+    var meta = document.createElement('span');
+    meta.className = 'log-card__meta';
+    meta.textContent = [log.ratio, log.time].filter(Boolean).join(' · ');
+    top.appendChild(bean);
+    top.appendChild(meta);
+
+    var feeling = document.createElement('p');
+    feeling.className = 'log-card__feeling';
+    feeling.textContent = log.feeling || '（没写感受，也算一杯）';
+
+    var time = document.createElement('p');
+    time.className = 'log-card__time';
+    time.textContent = formatDate(log.createdAt);
+
+    var del = document.createElement('button');
+    del.className = 'log-card__del';
+    del.type = 'button';
+    del.setAttribute('aria-label', '删除这条记录');
+    del.innerHTML = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+      '<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>';
+    del.addEventListener('click', function () { removeLog(log.id, li); });
+
+    li.appendChild(top);
+    li.appendChild(feeling);
+    li.appendChild(time);
+    li.appendChild(del);
+    return li;
+  }
+
+  function refreshStats() {
+    if (statCount) statCount.textContent = logs.length;
+    if (pillCount) pillCount.textContent = logs.length;
+    if (statRatio) statRatio.textContent = logs.length ? (logs[0].ratio || '—') : '—';
+    if (statTime) statTime.textContent = logs.length ? (logs[0].time || '—') : '—';
+    if (logEmpty) logEmpty.hidden = logs.length > 0;
+  }
+
+  function refreshBadge(animate) {
+    if (!achievement) return;
+    var unlocked = logs.length >= 3;
+    var seen = false;
+    try { seen = localStorage.getItem(BADGE_KEY) === '1'; } catch (e) { /* ignore */ }
+    achievement.hidden = !unlocked;
+    if (!unlocked) return;
+    if (!seen) {
+      try { localStorage.setItem(BADGE_KEY, '1'); } catch (e) { /* ignore */ }
+      if (animate && !reduced) {
+        achievement.classList.remove('is-new');
+        void achievement.offsetWidth;
+        achievement.classList.add('is-new');
+        setTimeout(function () { toast('徽章到手：第三次手冲'); }, 500);
+      }
+    }
+  }
+
+  function renderLogs(enterId) {
+    if (!logList) return;
+    logList.innerHTML = '';
+    logs.forEach(function (log) {
+      var card = makeCard(log);
+      if (log.id === enterId) card.classList.add('is-enter');
+      logList.appendChild(card);
+      if (log.id === enterId) {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { card.classList.add('is-in'); });
+        });
+      }
+    });
+    refreshStats();
+    refreshBadge(true);
+  }
+
+  function removeLog(id, card) {
+    var finish = function () {
+      logs = logs.filter(function (l) { return l.id !== id; });
+      persistLogs();
+      renderLogs(null);
+    };
+    if (card && !reduced) {
+      card.style.maxHeight = card.scrollHeight + 'px';
+      void card.offsetWidth;
+      card.classList.add('is-leaving');
+      setTimeout(finish, 360);
+    } else {
+      finish();
+    }
+  }
+
+  var fillPresets = {
+    light: { ratio: '1:16', time: '2:15' },
+    medium: { ratio: '1:15', time: '2:15' },
+    dark: { ratio: '1:14', time: '2:05' }
+  };
+  $$('.qf').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var p = fillPresets[btn.getAttribute('data-fill')];
+      if (!p) return;
+      var r = $('#fRatio');
+      var t = $('#fTime');
+      if (r) r.value = p.ratio;
+      if (t) t.value = p.time;
+      toast('已填入 ' + p.ratio + ' · 总时长 ' + p.time);
+    });
+  });
+
+  if (logForm) {
+    logForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var beanEl = $('#fBean');
+      var ratioField = $('#fRatio');
+      var timeField = $('#fTime');
+      var feelField = $('#fFeel');
+      var bean = (beanEl.value || '').trim();
+      if (!bean) {
+        toast('先写个豆子名字吧，哪怕是"便利店那包"');
+        beanEl.focus();
+        return;
+      }
+      var entry = {
+        id: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        bean: bean.slice(0, 40),
+        ratio: (ratioField.value || '').trim().slice(0, 10) || '1:15',
+        time: (timeField.value || '').trim().slice(0, 10) || '2:15',
+        feeling: (feelField.value || '').trim().slice(0, 120),
+        createdAt: new Date().toISOString()
+      };
+      logs.unshift(entry);
+      if (logs.length > 60) logs = logs.slice(0, 60);
+      persistLogs();
+      renderLogs(entry.id);
+      beanEl.value = '';
+      feelField.value = '';
+      toast('已存进手账 · 第 ' + logs.length + ' 杯');
+    });
+  }
+
+  if (logList) {
+    renderLogs(null);
+  }
+
+  /* ---------- 15. 示例轮播 ---------- */
+  var sampleCycle = $('#sampleCycle');
+  var sampleDots = $('#sampleDots');
+  if (sampleCycle) {
+    var slides = $$('.sample-slide', sampleCycle);
+    var cur = 0;
+    var carouselTimer = 0;
+
+    slides.forEach(function (_, i) {
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 条示例');
+      dot.addEventListener('click', function () { goSlide(i); restartCarousel(); });
+      if (sampleDots) sampleDots.appendChild(dot);
+    });
+    var dots = sampleDots ? $$('button', sampleDots) : [];
+
+    function goSlide(i) {
+      cur = (i + slides.length) % slides.length;
+      slides.forEach(function (s, idx) { s.classList.toggle('is-active', idx === cur); });
+      dots.forEach(function (d, idx) { d.classList.toggle('is-active', idx === cur); });
+    }
+    function restartCarousel() {
+      clearInterval(carouselTimer);
+      if (reduced || !slides.length) return;
+      carouselTimer = setInterval(function () { goSlide(cur + 1); }, 5200);
+    }
+    goSlide(0);
+    restartCarousel();
+    var samplesEl = $('#samples');
+    if (samplesEl) {
+      samplesEl.addEventListener('mouseenter', function () { clearInterval(carouselTimer); });
+      samplesEl.addEventListener('mouseleave', restartCarousel);
+      samplesEl.addEventListener('focusin', function () { clearInterval(carouselTimer); });
+      samplesEl.addEventListener('focusout', restartCarousel);
+    }
+  }
+})();
+</script>
+</body>
+</html>
